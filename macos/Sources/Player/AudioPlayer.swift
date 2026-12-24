@@ -1,0 +1,425 @@
+import AVFoundation
+import Combine
+import Foundation
+import MediaPlayer
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
+
+@MainActor
+final class AudioPlayer: ObservableObject {
+    @Published private(set) var queue: [MediaItem] = []
+    @Published private(set) var index: Int = 0
+    @Published private(set) var isPlaying = false
+    @Published private(set) var isBuffering = false
+    @Published var errorMessage: String?
+
+    /// Playback position lives in a separate observable so list screens that
+    /// only care about state changes don't redraw on every 0.25s time tick.
+    let clock = PlaybackClock()
+
+    private let player = AVPlayer()
+    private var timeObserver: Any?
+    private var endObserver: NSObjectProtocol?
+    private var failureObserver: NSObjectProtocol?
+    private var timeControlObservation: NSKeyValueObservation?
+    private var itemStatusObservation: NSKeyValueObservation?
+
+    private var streamURL: ((MediaItem) -> URL?)?
+    private var imageURL: ((String, Int) -> URL?)?
+    private let reporter = PlaybackReporter()
+
+    var currentItem: MediaItem? {
+        queue.indices.contains(index) ? queue[index] : nil
+    }
+
+    var hasNext: Bool { index + 1 < queue.count }
+    var hasPrevious: Bool { index > 0 }
+
+    var currentTime: Double { clock.currentTime }
+    var duration: Double { clock.duration }
+
+    var progress: Double {
+        clock.progress
+    }
+
+    init() {
+        configureAudioSession()
+        addPeriodicTimeObserver()
+        observeTimeControlStatus()
+        observeEndOfTrack()
+        observePlaybackFailures()
+        registerRemoteCommands()
+    }
+
+    deinit {
+        if let timeObserver {
+            player.removeTimeObserver(timeObserver)
+        }
+        timeControlObservation?.invalidate()
+        itemStatusObservation?.invalidate()
+        if let endObserver {
+            NotificationCenter.default.removeObserver(endObserver)
+        }
+        if let failureObserver {
+            NotificationCenter.default.removeObserver(failureObserver)
+        }
+    }
+
+    // MARK: - Wiring
+
+    func configure(
+        streamURL: @escaping (MediaItem) -> URL?,
+        imageURL: @escaping (String, Int) -> URL?
+    ) {
+        self.streamURL = streamURL
+        self.imageURL = imageURL
+    }
+
+    /// Supplies the Jellyfin client used for dashboard playback reporting.
+    func configureReporting(client: JellyfinClient?) {
+        reporter.configure(client: client)
+    }
+
+    /// Artwork URL for an item id, using the same credentials as playback.
+    func artworkURL(itemID: String, maxHeight: Int = 1200) -> URL? {
+        imageURL?(itemID, maxHeight)
+    }
+
+    // MARK: - Transport
+
+    func play(_ items: [MediaItem], startingAt startIndex: Int) {
+        guard !items.isEmpty else { return }
+        queue = items
+        index = min(max(0, startIndex), items.count - 1)
+        loadCurrentTrack(autoplay: true)
+    }
+
+    /// Starts user-selected items. Returns whether the UI should open its Now
+    /// Playing surface: only when playback was idle and the preference is on.
+    @discardableResult
+    func playFromUser(_ items: [MediaItem], startingAt startIndex: Int) -> Bool {
+        guard !items.isEmpty else { return false }
+        let wasIdle = currentItem == nil
+        play(items, startingAt: startIndex)
+        return wasIdle && SettingsKeys.shouldAutoOpenNowPlaying
+    }
+
+    func togglePlayPause() {
+        guard let item = currentItem else { return }
+        if player.currentItem?.status == .failed {
+            loadCurrentTrack(autoplay: true)
+            return
+        }
+        if isPlaying {
+            player.pause()
+            updateNowPlayingPlaybackState()
+            reporter.progress(position: currentTime, isPaused: true, force: true)
+        } else {
+            activateAudioSession()
+            reporter.resumeOrStart(item: item, position: currentTime)
+            player.play()
+            updateNowPlayingPlaybackState()
+        }
+    }
+
+    func next() {
+        jump(by: 1)
+    }
+
+    func previous() {
+        jump(by: -1)
+    }
+
+    func seek(to seconds: Double) {
+        let clamped = max(0, min(seconds, duration > 0 ? duration : seconds))
+        let target = CMTime(seconds: clamped, preferredTimescale: 600)
+        player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero)
+        clock.currentTime = clamped
+        updateNowPlayingPlaybackState()
+        reporter.progress(position: clamped, isPaused: player.timeControlStatus == .paused, force: true)
+    }
+
+    func stop() {
+        reporter.stop(position: currentTime)
+        player.pause()
+        player.replaceCurrentItem(with: nil)
+        itemStatusObservation?.invalidate()
+        itemStatusObservation = nil
+        queue = []
+        index = 0
+        clock.currentTime = 0
+        clock.duration = 0
+        isPlaying = false
+        errorMessage = nil
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        MPNowPlayingInfoCenter.default().playbackState = .stopped
+    }
+
+    /// Retry the current track after a stream or network failure.
+    func retryCurrentTrack() {
+        guard currentItem != nil else { return }
+        loadCurrentTrack(autoplay: true)
+    }
+
+    /// Jumps to an existing queue entry (used by the desktop Up Next panel).
+    func jumpToQueueIndex(_ target: Int) {
+        guard queue.indices.contains(target), target != index else { return }
+        index = target
+        loadCurrentTrack(autoplay: true)
+    }
+
+    // MARK: - Private
+
+    private func jump(by delta: Int) {
+        let target = index + delta
+        guard queue.indices.contains(target) else { return }
+        index = target
+        loadCurrentTrack(autoplay: true)
+    }
+
+    private func loadCurrentTrack(autoplay: Bool) {
+        guard let item = currentItem else { return }
+        let previousPosition = currentTime
+        guard let url = streamURL?(item) else {
+            reporter.stop(position: previousPosition, failed: true)
+            errorMessage = "This track can't be streamed."
+            return
+        }
+
+        errorMessage = nil
+        clock.currentTime = 0
+        clock.duration = item.duration
+
+        itemStatusObservation?.invalidate()
+        let playerItem = AVPlayerItem(url: url)
+        itemStatusObservation = playerItem.observe(\.status, options: [.new]) { [weak self] item, _ in
+            guard item.status == .failed else { return }
+            Task { @MainActor in
+                guard let self, self.player.currentItem === item else { return }
+                self.failPlayback(item.error)
+            }
+        }
+        player.replaceCurrentItem(with: playerItem)
+
+        if autoplay {
+            activateAudioSession()
+            reporter.start(item: item, position: 0, previousPosition: previousPosition)
+            player.play()
+        }
+
+        updateNowPlayingMetadata(for: item)
+    }
+
+    private func failPlayback(_ error: Error?) {
+        guard errorMessage == nil, let item = currentItem else { return }
+        errorMessage = "Couldn't play “\(item.name)”. Check your connection; if it keeps failing, this audio format may not be supported."
+        reporter.stop(position: currentTime, failed: true)
+        updateNowPlayingPlaybackState()
+    }
+
+    private func advanceAfterCompletion() {
+        if hasNext {
+            jump(by: 1)
+        } else {
+            reporter.stop(position: duration)
+            player.pause()
+            seek(to: 0)
+        }
+    }
+
+    private func configureAudioSession() {
+        #if canImport(UIKit)
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .default)
+        } catch {
+            // Playback usually still works; don't block the app on this.
+        }
+        #endif
+    }
+
+    /// AVPlayer activates the system audio device on its own on macOS; the
+    /// AVAudioSession category setup only exists on iOS.
+    private func activateAudioSession() {
+        #if canImport(UIKit)
+        try? AVAudioSession.sharedInstance().setActive(true)
+        #endif
+    }
+
+    private func addPeriodicTimeObserver() {
+        let interval = CMTime(seconds: 0.25, preferredTimescale: 600)
+        timeObserver = player.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in
+            let seconds = time.seconds
+            Task { @MainActor in
+                guard let self else { return }
+                if seconds.isFinite, seconds >= 0 {
+                    self.clock.currentTime = seconds
+                }
+                let itemDuration = self.player.currentItem?.duration.seconds ?? 0
+                if itemDuration.isFinite, itemDuration > 0, abs(itemDuration - self.clock.duration) > 0.5 {
+                    self.clock.duration = itemDuration
+                }
+                if seconds.isFinite, seconds >= 0 {
+                    self.reporter.progress(
+                        position: seconds,
+                        isPaused: self.player.timeControlStatus == .paused
+                    )
+                }
+            }
+        }
+    }
+
+    private func observeTimeControlStatus() {
+        timeControlObservation = player.observe(\.timeControlStatus, options: [.initial, .new]) { [weak self] observed, _ in
+            let status = observed.timeControlStatus
+            Task { @MainActor in
+                guard let self else { return }
+                let wasPlaying = self.isPlaying
+                self.isPlaying = status == .playing
+                self.isBuffering = status == .waitingToPlayAtSpecifiedRate
+                if wasPlaying != self.isPlaying, self.currentItem != nil {
+                    self.updateNowPlayingPlaybackState()
+                    self.reporter.progress(
+                        position: self.currentTime,
+                        isPaused: status == .paused,
+                        force: true
+                    )
+                }
+            }
+        }
+    }
+
+    private func observeEndOfTrack() {
+        endObserver = NotificationCenter.default.addObserver(
+            forName: .AVPlayerItemDidPlayToEndTime,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            let endedItem = notification.object as? AVPlayerItem
+            Task { @MainActor in
+                guard let self, let endedItem,
+                      self.player.currentItem === endedItem else { return }
+                self.advanceAfterCompletion()
+            }
+        }
+    }
+
+    private func observePlaybackFailures() {
+        failureObserver = NotificationCenter.default.addObserver(
+            forName: .AVPlayerItemFailedToPlayToEndTime,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            let detail = notification.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error
+            let failedItem = notification.object as? AVPlayerItem
+            Task { @MainActor in
+                guard let self, let failedItem, self.player.currentItem === failedItem else { return }
+                self.failPlayback(detail ?? failedItem.error)
+            }
+        }
+    }
+
+    // MARK: - Now Playing / remote control
+
+    private func registerRemoteCommands() {
+        let center = MPRemoteCommandCenter.shared()
+
+        center.playCommand.addTarget { [weak self] _ in
+            Task { @MainActor in
+                guard let self, !self.isPlaying else { return }
+                self.togglePlayPause()
+            }
+            return .success
+        }
+
+        center.pauseCommand.addTarget { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.isPlaying else { return }
+                self.togglePlayPause()
+            }
+            return .success
+        }
+
+        center.togglePlayPauseCommand.addTarget { [weak self] _ in
+            Task { @MainActor in
+                self?.togglePlayPause()
+            }
+            return .success
+        }
+
+        center.nextTrackCommand.addTarget { [weak self] _ in
+            Task { @MainActor in
+                self?.next()
+            }
+            return .success
+        }
+
+        center.previousTrackCommand.addTarget { [weak self] _ in
+            Task { @MainActor in
+                self?.previous()
+            }
+            return .success
+        }
+
+        center.changePlaybackPositionCommand.addTarget { [weak self] event in
+            guard let event = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
+            let position = event.positionTime
+            Task { @MainActor in
+                self?.seek(to: position)
+            }
+            return .success
+        }
+    }
+
+    private func updateNowPlayingMetadata(for item: MediaItem) {
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: item.name,
+            MPMediaItemPropertyPlaybackDuration: item.duration
+        ]
+        if let artist = item.artistLine {
+            info[MPMediaItemPropertyArtist] = artist
+        }
+        if let album = item.album {
+            info[MPMediaItemPropertyAlbumTitle] = album
+        }
+        info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = 0
+        info[MPNowPlayingInfoPropertyPlaybackRate] = 1.0
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        MPNowPlayingInfoCenter.default().playbackState = .playing
+
+        guard let artworkURL = imageURL?(item.artworkItemID, 600) else { return }
+        Task { [weak self] in
+            guard let (data, _) = try? await URLSession.shared.data(from: artworkURL),
+                  let artwork = Self.makeNowPlayingArtwork(from: data) else { return }
+            await MainActor.run {
+                guard let self, self.currentItem?.id == item.id else { return }
+                var current = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
+                current[MPMediaItemPropertyArtwork] = artwork
+                MPNowPlayingInfoCenter.default().nowPlayingInfo = current
+            }
+        }
+    }
+
+    private nonisolated static func makeNowPlayingArtwork(from data: Data) -> MPMediaItemArtwork? {
+        #if canImport(UIKit)
+        guard let image = UIImage(data: data) else { return nil }
+        #else
+        guard let image = NSImage(data: data) else { return nil }
+        #endif
+        return MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+    }
+
+    private func updateNowPlayingPlaybackState() {
+        var info = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
+        info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = currentTime
+        info[MPNowPlayingInfoPropertyPlaybackRate] = isPlaying ? 1.0 : 0.0
+        if duration > 0 {
+            info[MPMediaItemPropertyPlaybackDuration] = duration
+        }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        MPNowPlayingInfoCenter.default().playbackState = isPlaying ? .playing : .paused
+    }
+}

@@ -383,7 +383,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = macos/Resources/MacInfo.plist;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
-				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.thomaswiebe.jellytune;
 				PRODUCT_NAME = MeteoraMusicMac;
@@ -408,7 +408,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = macos/Resources/MacInfo.plist;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
-				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.thomaswiebe.jellytune;
 				PRODUCT_NAME = MeteoraMusicMac;

@@ -47,9 +47,15 @@ iPhone, Android and Linux versions live in their own repositories.
 
 ## Requirements
 
-- macOS 15 (Sequoia) or newer
-- Xcode 16 or newer (built and tested against Xcode 27.3)
+- macOS 26 or newer (Liquid Glass design)
+- Xcode 26 or newer (built and tested against Xcode 27.3)
 - A Jellyfin server (10.x; 10.10+ for the lyrics endpoint)
+
+## Install from the DMG
+
+Download the latest DMG from [Releases](https://github.com/L3TY0UF4DE/meteora-music-macos/releases/latest), open it, and drag **Meteora Music** to Applications.
+
+The DMG contains a universal build (Apple silicon and Intel) for macOS 26 or newer. The app is signed with an Apple Development certificate but is not notarized, so if macOS blocks the first launch, open **System Settings → Privacy & Security** and choose **Open Anyway**.
 
 ## Run on Mac
 

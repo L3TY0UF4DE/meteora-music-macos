@@ -26,7 +26,7 @@ MAC_PRODUCT = "MeteoraMusicMac"
 IOS_DIRS = ["App", "Models", "Net", "Player", "Shared", "Views"]
 MAC_DIRS = ["Mac", "Models", "Net", "Player", "Shared"]
 IOS_DEPLOYMENT_TARGET = "17.0"
-MAC_DEPLOYMENT_TARGET = "15.0"
+MAC_DEPLOYMENT_TARGET = "26.0"
 
 
 def oid(*parts: str) -> str:

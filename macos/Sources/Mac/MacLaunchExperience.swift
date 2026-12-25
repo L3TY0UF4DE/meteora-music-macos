@@ -72,18 +72,23 @@ struct MacLaunchSplashView: View {
                 .scaleEffect(breathe ? 1.10 : 0.92)
                 .opacity(revealed ? 1 : 0)
 
+            // A quiet full ring with a bright satellite — the steady orbit from
+            // the Linux splash.
             Circle()
-                .trim(from: 0.08, to: 0.72)
-                .stroke(
-                    AngularGradient(
-                        colors: [.clear, Theme.cyan.opacity(0.55), Theme.accentBright.opacity(0.75), .clear],
-                        center: .center
-                    ),
-                    style: StrokeStyle(lineWidth: 1.2, lineCap: .round)
-                )
+                .stroke(.white.opacity(0.16), lineWidth: 1)
                 .frame(width: 272, height: 272)
-                .rotationEffect(.degrees(orbit ? 360 : 0))
                 .opacity(revealed ? 1 : 0)
+
+            ZStack {
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: 7, height: 7)
+                    .shadow(color: Theme.accentBright.opacity(0.85), radius: 7)
+                    .offset(y: -136)
+            }
+            .frame(width: 272, height: 272)
+            .rotationEffect(.degrees(orbit ? 360 : 0))
+            .opacity(revealed ? 1 : 0)
 
             VStack(spacing: 18) {
                 Image("MeteoraMusicLogo")

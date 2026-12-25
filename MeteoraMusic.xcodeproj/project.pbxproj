@@ -41,6 +41,7 @@
 		A8ED1D32E1A2DC367CEA0CE8 /* MeteoraMusicMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF6646730872585243C5D767 /* MeteoraMusicMacApp.swift */; };
 		A9904668E4150E6837A4F434 /* MacArtistsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F5CEA459394F2489AF25B0 /* MacArtistsView.swift */; };
 		A9AD10650597409418F74FAC /* MacSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C45127507B05EA2C982446 /* MacSettingsView.swift */; };
+		A9CFA2B084D4DCC5524EC11C /* MacUpdateController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA9AFCE072D9EAC4C4B1A422 /* MacUpdateController.swift */; };
 		AA0B29CDCC5D218702B9966C /* PlaybackReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE583C1E93EDCC1FEF566140 /* PlaybackReporter.swift */; };
 		AA2756DE5DE36A6D884C9F5C /* MacHolidayGreetingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A64EDC27C8918AAED2B4CF99 /* MacHolidayGreetingView.swift */; };
 		AAF4F8F82D46D85124776826 /* DownloadStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD965D7B11E64BC7889E2BEA /* DownloadStore.swift */; };
@@ -79,6 +80,7 @@
 		A89EB111E306AAD0BF8115DC /* MacCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacCards.swift; sourceTree = "<group>"; };
 		A8CE7F0E12134475854EAFA5 /* DiscordIPC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscordIPC.swift; sourceTree = "<group>"; };
 		A9C0D4B79AD7D0EE7404D456 /* MacLaunchExperience.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacLaunchExperience.swift; sourceTree = "<group>"; };
+		AA9AFCE072D9EAC4C4B1A422 /* MacUpdateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacUpdateController.swift; sourceTree = "<group>"; };
 		AAE6742D1C05BD92462B4BBD /* AudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayer.swift; sourceTree = "<group>"; };
 		AB8FBB40C501FFA7DC78E2C3 /* MacTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacTheme.swift; sourceTree = "<group>"; };
 		ABE509B507846F221D7C4A5D /* MacMainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMainView.swift; sourceTree = "<group>"; };
@@ -151,6 +153,7 @@
 				AD3BB246B4FC9F20B1D4C63C,
 				AB8FBB40C501FFA7DC78E2C3,
 				A58C4B68C75179764A313BE5,
+				AA9AFCE072D9EAC4C4B1A422,
 				AF6646730872585243C5D767
 			);
 			path = Mac;
@@ -268,6 +271,7 @@
 				A195147026E2296D0A01B041 /* in Sources */,
 				A858D505E960EFF5D852E7C9 /* in Sources */,
 				ADB7E59C5DDDEB4A8B9CACC3 /* in Sources */,
+				A9CFA2B084D4DCC5524EC11C /* in Sources */,
 				A8ED1D32E1A2DC367CEA0CE8 /* in Sources */,
 				A3A08186A55EA6FA47016376 /* in Sources */,
 				AC23C12D2E7B0F438BCFBC8D /* in Sources */,

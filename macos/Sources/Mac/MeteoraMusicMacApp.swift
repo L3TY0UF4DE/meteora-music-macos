@@ -8,6 +8,7 @@ struct MeteoraMusicMacApp: App {
     @StateObject private var launchExperience = MacLaunchExperience()
     @StateObject private var toasts = ToastCenter()
     @StateObject private var snow = SnowState()
+    @StateObject private var updater = MacUpdateController()
     @AppStorage("hasSeenHolidayMessage2026") private var hasSeenHolidayMessage = false
     @State private var showHolidayMessage = false
 
@@ -43,19 +44,56 @@ struct MeteoraMusicMacApp: App {
                     .transition(.opacity)
                     .zIndex(30)
                 }
+                MacUpdateActivityView()
+                    .zIndex(40)
             }
             .environmentObject(toasts)
             .environmentObject(snow)
+            .environmentObject(updater)
+            .alert(item: $updater.prompt) { prompt in
+                switch prompt.kind {
+                case .available(let update):
+                    return Alert(
+                        title: Text("Update Available"),
+                        message: Text(
+                            "Meteora Music \(update.version) is available — you're on \(updater.currentVersion).\n\nWould you like to update now?"
+                        ),
+                        primaryButton: .default(Text("Update Now")) {
+                            updater.install(update)
+                        },
+                        secondaryButton: .cancel(Text("Later")) {
+                            updater.deferUpdate(update)
+                        }
+                    )
+                case .message(let title, let body):
+                    return Alert(
+                        title: Text(title),
+                        message: Text(body),
+                        dismissButton: .default(Text("OK")) {
+                            updater.dismissPrompt()
+                        }
+                    )
+                }
+            }
             .frame(minWidth: 1120, minHeight: 700)
             .onAppear { launchExperience.start() }
             .onChange(of: launchExperience.isPresented) { _, isPresented in
-                if !isPresented { presentHolidayGreetingIfNeeded() }
+                if !isPresented {
+                    presentHolidayGreetingIfNeeded()
+                    updater.checkForUpdatesAutomatically()
+                }
             }
         }
         .defaultSize(width: 1320, height: 830)
         .windowResizability(.contentMinSize)
         .commands {
             MacPlaybackCommands(player: player, navigation: navigation)
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") {
+                    updater.checkForUpdates(manual: true)
+                }
+                .disabled(updater.isBusy)
+            }
         }
 
         Settings {

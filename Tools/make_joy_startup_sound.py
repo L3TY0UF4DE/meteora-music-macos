@@ -8,8 +8,8 @@ the regular Meteora startup chime. No external dependencies.
 Run from the repository root:
     python3 Tools/make_joy_startup_sound.py
 
-On iOS/macOS this writes the 2.62 s chime used by the longer orbit splash.
-On Android it writes a 1.62 s version that fits the current shorter splash.
+This writes the 2.62 s chime used by the 3.62 s orbit splash on iOS, macOS
+and Android.
 The previous regular chime is preserved in backups/christmas-2026/.
 """
 
@@ -23,8 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 IS_ANDROID = (ROOT / "app" / "src" / "main").is_dir()
 RATE = 44100
-DURATION = 1.62 if IS_ANDROID else 2.62
-BEAT = 0.17 if IS_ANDROID else 0.29
+DURATION = 2.62
+BEAT = 0.29
 N = int(RATE * DURATION)
 LEFT = [0.0] * N
 RIGHT = [0.0] * N
@@ -103,28 +103,23 @@ def add_joy_phrase() -> None:
     for index, (name, beats, amp, pan) in enumerate(melody):
         is_last = index == len(melody) - 1
         if is_last:
-            add_bell(t, NOTE[name], amp, pan,
-                     decay=3.8, length=2.05 if not IS_ANDROID else 1.10)
+            add_bell(t, NOTE[name], amp, pan, decay=3.8, length=2.05)
         else:
-            add_bell(t, NOTE[name], amp, pan,
-                     decay=5.0, length=1.25 if not IS_ANDROID else 0.80)
+            add_bell(t, NOTE[name], amp, pan, decay=5.0, length=1.25)
         t += beats * BEAT
 
 
 def add_sparkles() -> None:
-    if IS_ANDROID:
-        points = [(1.28, NOTE["D5"] * 2, 0.018, -0.3), (1.40, NOTE["A4"] * 4, 0.012, 0.3)]
-    else:
-        points = [(2.06, NOTE["D5"] * 2, 0.022, -0.3), (2.22, NOTE["A4"] * 4, 0.014, 0.3),
-                  (2.38, NOTE["D5"] * 2, 0.010, 0.05)]
+    points = [(2.06, NOTE["D5"] * 2, 0.022, -0.3), (2.22, NOTE["A4"] * 4, 0.014, 0.3),
+              (2.38, NOTE["D5"] * 2, 0.010, 0.05)]
     for t, f, a, p in points:
-        add_bell(t, f, a, p, decay=6.8, length=0.8 if not IS_ANDROID else 0.5)
+        add_bell(t, f, a, p, decay=6.8, length=0.8)
 
 
 def main() -> None:
     add_launch_thump()
     # Warm, airy D-major pad beneath the melody.
-    pad_length = 1.55 if IS_ANDROID else 2.55
+    pad_length = 2.55
     for f, a, p in [(NOTE["D3"], 0.042, 0.0), (NOTE["A3"], 0.028, 0.30),
                     (NOTE["D4"], 0.035, -0.30), (NOTE["D5"], 0.016, 0.10)]:
         add_pad(0.05, f, a, p, pad_length)
@@ -139,7 +134,7 @@ def main() -> None:
                 ch[i] += ch[i - d] * gain
 
     fade_in = int(0.012 * RATE)
-    fade_out = int((0.20 if IS_ANDROID else 0.35) * RATE)
+    fade_out = int(0.35 * RATE)
     for i in range(N):
         if i < fade_in:
             g = i / fade_in

@@ -40,7 +40,7 @@ final class MacLaunchExperience: ObservableObject {
 }
 
 /// The same short, modern logo reveal as iOS: deep-purple backdrop, a softly
-/// breathing aura, one orbit arc and the Meteora logo rising out of blur.
+/// breathing aura, a single orbiting dot and the Meteora logo rising out of blur.
 struct MacLaunchSplashView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealed = false
@@ -72,13 +72,7 @@ struct MacLaunchSplashView: View {
                 .scaleEffect(breathe ? 1.10 : 0.92)
                 .opacity(revealed ? 1 : 0)
 
-            // A quiet full ring with a bright satellite — the steady orbit from
-            // the Linux splash.
-            Circle()
-                .stroke(.white.opacity(0.16), lineWidth: 1)
-                .frame(width: 272, height: 272)
-                .opacity(revealed ? 1 : 0)
-
+            // Invisible orbit path: only the bright travelling satellite is drawn.
             ZStack {
                 Circle()
                     .fill(Color.white)

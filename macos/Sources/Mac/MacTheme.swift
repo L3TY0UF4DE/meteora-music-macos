@@ -532,7 +532,7 @@ struct MacAdaptiveGrid<Content: View>: View {
         )
         LazyVGrid(
             columns: Array(
-                repeating: GridItem(.fixed(metrics.tileWidth), spacing: spacing),
+                repeating: GridItem(.fixed(metrics.tileWidth), spacing: spacing, alignment: .top),
                 count: metrics.columns
             ),
             alignment: .leading,

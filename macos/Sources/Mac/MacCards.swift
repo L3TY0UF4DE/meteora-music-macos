@@ -54,7 +54,9 @@ struct MacAlbumCard: View {
                 Text(album.name)
                     .font(.system(size: 13.5, weight: .semibold))
                     .foregroundStyle(.white)
-                    .lineLimit(2)
+                    // Reserve both title lines so short and long titles
+                    // produce equal-height tiles in the adaptive grid.
+                    .lineLimit(2, reservesSpace: true)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
 

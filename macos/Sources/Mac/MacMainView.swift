@@ -17,6 +17,8 @@ struct MacMainView: View {
     @FocusState private var searchFocused: Bool
     @Environment(\.openSettings) private var openSettings
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
+    @State private var showSantaGame = false
+    @State private var lastSnowLongPressAt = Date.distantPast
 
     init(session: JellyfinSession, client: JellyfinClient) {
         self.session = session
@@ -84,6 +86,7 @@ struct MacMainView: View {
             if !navigation.isShowingNowPlaying {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
+                        guard Date().timeIntervalSince(lastSnowLongPressAt) > 0.4 else { return }
                         withAnimation(.easeInOut(duration: 0.35)) {
                             snow.toggle()
                         }
@@ -92,8 +95,18 @@ struct MacMainView: View {
                             .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(snow.isEnabled ? Theme.accentBright : Color.primary)
                     }
-                    .help(snow.isEnabled ? "Turn off snow" : "Let it snow")
+                    .help(snow.isEnabled
+                        ? "Turn off snow · Hold for a Christmas surprise"
+                        : "Let it snow · Hold for a Christmas surprise")
                     .accessibilityLabel(snow.isEnabled ? "Turn off snow" : "Let it snow")
+                    .accessibilityHint("Press and hold to open the Christmas surprise")
+                    .simultaneousGesture(
+                        LongPressGesture(minimumDuration: 0.55)
+                            .onEnded { _ in
+                                lastSnowLongPressAt = Date()
+                                showSantaGame = true
+                            }
+                    )
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
@@ -130,6 +143,9 @@ struct MacMainView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .meteoraRefreshLibrary)) { _ in
             Task { await library.refreshLoaded() }
+        }
+        .sheet(isPresented: $showSantaGame) {
+            MacSantaGameView()
         }
     }
 

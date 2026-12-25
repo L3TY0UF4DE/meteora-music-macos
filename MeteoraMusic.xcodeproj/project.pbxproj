@@ -49,6 +49,7 @@
 		ACE66D411B0D1AABB59E14B5 /* DiscordPresenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A914B4BCBDEFD01A57B3FE /* DiscordPresenceController.swift */; };
 		ACFA4A6716EB8EF8FE662A4D /* MacAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A3D96320EB323E270E541B5A /* MacAssets.xcassets */; };
 		ADB7E59C5DDDEB4A8B9CACC3 /* MacToastCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A58C4B68C75179764A313BE5 /* MacToastCenter.swift */; };
+		AF67699FF868AAABFE95B62B /* MacSantaGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACEDCAA9EDA3EC8A64C1FD30 /* MacSantaGameView.swift */; };
 		AFC7240F1F49F92EC3A1A6C4 /* MacNowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACBB2ABF0723DFA675210259 /* MacNowPlayingView.swift */; };
 		AFD1E45D4DECABB38CCC0C2F /* MacDownloadControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = A337126FEF04E9868A44547F /* MacDownloadControls.swift */; };
 /* End PBXBuildFile section */
@@ -89,6 +90,7 @@
 		AC985A2A18D507928DDDE76E /* MacSearchResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSearchResultsView.swift; sourceTree = "<group>"; };
 		ACBB2ABF0723DFA675210259 /* MacNowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacNowPlayingView.swift; sourceTree = "<group>"; };
 		ACE8537545F06D045A9EB91B /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
+		ACEDCAA9EDA3EC8A64C1FD30 /* MacSantaGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSantaGameView.swift; sourceTree = "<group>"; };
 		AD2CFED45FC2D762A177937E /* MacSongRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSongRow.swift; sourceTree = "<group>"; };
 		AD3529D91C2FD37B8C1C8517 /* DiscordPresenceActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscordPresenceActivity.swift; sourceTree = "<group>"; };
 		AD3BB246B4FC9F20B1D4C63C /* MacSongsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSongsView.swift; sourceTree = "<group>"; };
@@ -141,6 +143,7 @@
 				ADA64FEF726981430AA55F40,
 				A612F8BB802ACA048B594761,
 				A01FEF483BEADC6C869AF966,
+				ACEDCAA9EDA3EC8A64C1FD30,
 				AC985A2A18D507928DDDE76E,
 				A2C45127507B05EA2C982446,
 				AC424368DA79ED78F8191566,
@@ -257,6 +260,7 @@
 				A46C7FCEB1F2940AF9038DF6 /* in Sources */,
 				A5B634DE046832E0B7CD03F4 /* in Sources */,
 				A2573A2D2A8B7E4E86F8C5A8 /* in Sources */,
+				AF67699FF868AAABFE95B62B /* in Sources */,
 				A6A2BCC328A6D77A1FEEFE41 /* in Sources */,
 				A9AD10650597409418F74FAC /* in Sources */,
 				A3A099177CA6DD716C12A186 /* in Sources */,

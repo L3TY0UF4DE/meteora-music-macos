@@ -7,6 +7,7 @@ struct MeteoraMusicMacApp: App {
     @StateObject private var navigation = MacNavigation()
     @StateObject private var launchExperience = MacLaunchExperience()
     @StateObject private var toasts = ToastCenter()
+    @StateObject private var snow = SnowState()
     @AppStorage("hasSeenHolidayMessage2026") private var hasSeenHolidayMessage = false
     @State private var showHolidayMessage = false
 
@@ -20,6 +21,13 @@ struct MeteoraMusicMacApp: App {
                         navigation: navigation
                     )
                 ToastHost()
+                if snow.isEnabled {
+                    SnowfallView()
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                        .zIndex(15)
+                }
                 if launchExperience.isPresented {
                     MacLaunchSplashView()
                         .transition(.opacity)
@@ -37,6 +45,7 @@ struct MeteoraMusicMacApp: App {
                 }
             }
             .environmentObject(toasts)
+            .environmentObject(snow)
             .frame(minWidth: 1120, minHeight: 700)
             .onAppear { launchExperience.start() }
             .onChange(of: launchExperience.isPresented) { _, isPresented in

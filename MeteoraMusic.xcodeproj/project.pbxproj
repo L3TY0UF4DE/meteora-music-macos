@@ -22,6 +22,7 @@
 		A2B93D09970EFA6BC915B304 /* LyricsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC5F42FFEAEDE480CA6F0FF /* LyricsService.swift */; };
 		A2C37523B912735BB0D74C21 /* AppTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = A60986EF02788CCB5F74CD78 /* AppTokens.swift */; };
 		A3A08186A55EA6FA47016376 /* AudioStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = A843E1F9F71D958A386511F1 /* AudioStats.swift */; };
+		A3A099177CA6DD716C12A186 /* MacSnowfallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC424368DA79ED78F8191566 /* MacSnowfallView.swift */; };
 		A3AFD72212156A0443641961 /* DiscordPresenceActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD3529D91C2FD37B8C1C8517 /* DiscordPresenceActivity.swift */; };
 		A414AF14DF0A81E244F75B98 /* MacNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5FED3D5D3656D66F9FFCF6B /* MacNavigation.swift */; };
 		A44C17A5FBA762DCE68F514F /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC96DE226798902E513FDDA9 /* CredentialStore.swift */; };
@@ -82,6 +83,7 @@
 		ABE509B507846F221D7C4A5D /* MacMainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMainView.swift; sourceTree = "<group>"; };
 		AC1BF6D99AB844AB86330A6A /* MacAlbumDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacAlbumDetailView.swift; sourceTree = "<group>"; };
 		AC40856A0F91611E4A70FC54 /* MacHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacHomeView.swift; sourceTree = "<group>"; };
+		AC424368DA79ED78F8191566 /* MacSnowfallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSnowfallView.swift; sourceTree = "<group>"; };
 		AC88D83456F74309D8F1C7F9 /* ArtworkLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkLoader.swift; sourceTree = "<group>"; };
 		AC96DE226798902E513FDDA9 /* CredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialStore.swift; sourceTree = "<group>"; };
 		AC985A2A18D507928DDDE76E /* MacSearchResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSearchResultsView.swift; sourceTree = "<group>"; };
@@ -141,6 +143,7 @@
 				A01FEF483BEADC6C869AF966,
 				AC985A2A18D507928DDDE76E,
 				A2C45127507B05EA2C982446,
+				AC424368DA79ED78F8191566,
 				AD2CFED45FC2D762A177937E,
 				AD3BB246B4FC9F20B1D4C63C,
 				AB8FBB40C501FFA7DC78E2C3,
@@ -256,6 +259,7 @@
 				A2573A2D2A8B7E4E86F8C5A8 /* in Sources */,
 				A6A2BCC328A6D77A1FEEFE41 /* in Sources */,
 				A9AD10650597409418F74FAC /* in Sources */,
+				A3A099177CA6DD716C12A186 /* in Sources */,
 				A0667404CA6760F65F2F3CAE /* in Sources */,
 				A195147026E2296D0A01B041 /* in Sources */,
 				A858D505E960EFF5D852E7C9 /* in Sources */,

@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 IS_ANDROID = (ROOT / "app" / "src" / "main").is_dir()
 RATE = 44100
 DURATION = 1.62 if IS_ANDROID else 2.62
-BEAT = 0.19 if IS_ANDROID else 0.30
+BEAT = 0.17 if IS_ANDROID else 0.29
 N = int(RATE * DURATION)
 LEFT = [0.0] * N
 RIGHT = [0.0] * N
@@ -86,14 +86,17 @@ def add_launch_thump() -> None:
 
 def add_joy_phrase() -> None:
     """Joy to the world, the Lord is come — D5 C#5 B4 A4 G4 F#4 E4 D4."""
+    # Exact opening rhythm from the 2/4 hymn tune (Antioch):
+    # Joy (quarter) to (dotted eighth) the (sixteenth) | world (dotted
+    # quarter) the (eighth) | Lord (quarter) is (quarter) | come (half).
     melody = [
         ("D5", 1.0, 0.185, -0.24),
-        ("C#5", 0.5, 0.160, 0.24),
-        ("B4", 0.5, 0.160, -0.10),
-        ("A4", 1.0, 0.180, 0.22),
-        ("G4", 1.0, 0.155, -0.24),
-        ("F#4", 0.5, 0.140, 0.16),
-        ("E4", 0.5, 0.140, -0.14),
+        ("C#5", 0.75, 0.160, 0.24),
+        ("B4", 0.25, 0.160, -0.10),
+        ("A4", 1.5, 0.180, 0.22),
+        ("G4", 0.5, 0.155, -0.24),
+        ("F#4", 1.0, 0.140, 0.16),
+        ("E4", 1.0, 0.140, -0.14),
         ("D4", 2.0, 0.195, 0.0),
     ]
     t = 0.10

@@ -10,6 +10,7 @@ struct MacNowPlayingView: View {
     @EnvironmentObject private var sessionStore: SessionStore
     @EnvironmentObject private var navigation: MacNavigation
     @EnvironmentObject private var downloads: DownloadStore
+    @EnvironmentObject private var snow: SnowState
 
     private var client: JellyfinClient? { sessionStore.client() }
     private var upcomingCount: Int { max(0, player.queue.count - player.index - 1) }
@@ -334,6 +335,18 @@ struct MacNowPlayingView: View {
 
             HStack {
                 Spacer(minLength: 0)
+
+                Button {
+                    withAnimation(.easeInOut(duration: 0.35)) {
+                        snow.toggle()
+                    }
+                } label: {
+                    Image(systemName: "snowflake")
+                }
+                .buttonStyle(MacIconButtonStyle(size: 36, active: snow.isEnabled))
+                .help(snow.isEnabled ? "Turn off snow" : "Let it snow")
+                .accessibilityLabel(snow.isEnabled ? "Turn off snow" : "Let it snow")
+                .accessibilityValue(snow.isEnabled ? "On" : "Off")
 
                 if let client {
                     let state = downloads.state(for: track.id)

@@ -11,6 +11,7 @@ struct MacMainView: View {
     @EnvironmentObject private var player: AudioPlayer
     @EnvironmentObject private var navigation: MacNavigation
     @EnvironmentObject private var downloads: DownloadStore
+    @EnvironmentObject private var snow: SnowState
 
     @StateObject private var library: LibraryStore
     @FocusState private var searchFocused: Bool
@@ -81,6 +82,19 @@ struct MacMainView: View {
                 }
             }
             if !navigation.isShowingNowPlaying {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            snow.toggle()
+                        }
+                    } label: {
+                        Image(systemName: "snowflake")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(snow.isEnabled ? Theme.accentBright : Color.primary)
+                    }
+                    .help(snow.isEnabled ? "Turn off snow" : "Let it snow")
+                    .accessibilityLabel(snow.isEnabled ? "Turn off snow" : "Let it snow")
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         navigation.openNowPlaying()

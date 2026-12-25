@@ -109,6 +109,8 @@ struct MacLaunchSplashView: View {
                     .foregroundStyle(.white.opacity(revealed ? 0.42 : 0))
                     .padding(.bottom, 30)
             }
+
+            SnowfallView()
         }
         .ignoresSafeArea()
         .onAppear {

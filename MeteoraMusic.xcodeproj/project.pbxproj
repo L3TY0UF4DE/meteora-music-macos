@@ -41,6 +41,7 @@
 		A9904668E4150E6837A4F434 /* MacArtistsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F5CEA459394F2489AF25B0 /* MacArtistsView.swift */; };
 		A9AD10650597409418F74FAC /* MacSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C45127507B05EA2C982446 /* MacSettingsView.swift */; };
 		AA0B29CDCC5D218702B9966C /* PlaybackReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE583C1E93EDCC1FEF566140 /* PlaybackReporter.swift */; };
+		AA2756DE5DE36A6D884C9F5C /* MacHolidayGreetingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A64EDC27C8918AAED2B4CF99 /* MacHolidayGreetingView.swift */; };
 		AAF4F8F82D46D85124776826 /* DownloadStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD965D7B11E64BC7889E2BEA /* DownloadStore.swift */; };
 		AB0BE78D0D8609C94C8FFFCB /* MacAlbumsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A78B5ED76B3448652A7F4F2F /* MacAlbumsView.swift */; };
 		AC23C12D2E7B0F438BCFBC8D /* JellyfinModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C970B06325D45B4EED157F /* JellyfinModels.swift */; };
@@ -70,6 +71,7 @@
 		A5FED3D5D3656D66F9FFCF6B /* MacNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacNavigation.swift; sourceTree = "<group>"; };
 		A60986EF02788CCB5F74CD78 /* AppTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTokens.swift; sourceTree = "<group>"; };
 		A612F8BB802ACA048B594761 /* MacQueueMenuItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacQueueMenuItems.swift; sourceTree = "<group>"; };
+		A64EDC27C8918AAED2B4CF99 /* MacHolidayGreetingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacHolidayGreetingView.swift; sourceTree = "<group>"; };
 		A78B5ED76B3448652A7F4F2F /* MacAlbumsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacAlbumsView.swift; sourceTree = "<group>"; };
 		A843E1F9F71D958A386511F1 /* AudioStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioStats.swift; sourceTree = "<group>"; };
 		A89EB111E306AAD0BF8115DC /* MacCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacCards.swift; sourceTree = "<group>"; };
@@ -126,6 +128,7 @@
 				A89EB111E306AAD0BF8115DC,
 				A337126FEF04E9868A44547F,
 				A03760F892D82CE5C4F345C5,
+				A64EDC27C8918AAED2B4CF99,
 				AC40856A0F91611E4A70FC54,
 				A9C0D4B79AD7D0EE7404D456,
 				A1C81FA93B36E024925359A5,
@@ -240,6 +243,7 @@
 				A172A675A102195326A1CED6 /* in Sources */,
 				AFD1E45D4DECABB38CCC0C2F /* in Sources */,
 				A86A5FF17C62991EA50525D1 /* in Sources */,
+				AA2756DE5DE36A6D884C9F5C /* in Sources */,
 				A11D392C911C313C92F252C7 /* in Sources */,
 				A691208D8DE74EE9DAA7419C /* in Sources */,
 				A5AC11562D556CD2C3D6DB78 /* in Sources */,

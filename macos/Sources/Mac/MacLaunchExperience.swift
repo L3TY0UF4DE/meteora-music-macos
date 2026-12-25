@@ -16,7 +16,8 @@ final class MacLaunchExperience: ObservableObject {
         hasStarted = true
         playStartupSound()
         Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 1_620_000_000)
+            // Long enough for the orbit dot to complete one full turn.
+            try? await Task.sleep(nanoseconds: 3_620_000_000)
             guard let self, self.isPresented else { return }
             withAnimation(.easeInOut(duration: 0.30)) {
                 self.isPresented = false
@@ -118,7 +119,8 @@ struct MacLaunchSplashView: View {
                 withAnimation(.easeInOut(duration: 1.25).repeatForever(autoreverses: true)) {
                     breathe = true
                 }
-                withAnimation(.linear(duration: 5.0).repeatForever(autoreverses: false)) {
+                // One full revolution over the splash hold.
+                withAnimation(.linear(duration: 3.62).repeatForever(autoreverses: false)) {
                     orbit = true
                 }
             }

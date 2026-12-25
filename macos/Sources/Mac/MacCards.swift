@@ -69,6 +69,7 @@ struct MacAlbumCard: View {
         }
         .frame(width: width, alignment: .leading)
         .contentShape(Rectangle())
+        .contextMenu { MacQueueMenuItems(album: album) }
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.16), value: hovering)
         .help("\(album.name) — \(album.artistLine ?? "Unknown artist")")

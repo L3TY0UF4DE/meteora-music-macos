@@ -107,6 +107,54 @@ final class AudioPlayer: ObservableObject {
         return wasIdle && SettingsKeys.shouldAutoOpenNowPlaying
     }
 
+    /// Insert items immediately after the current track. If playback is idle,
+    /// this starts them instead. Returns true only when the idle auto-open
+    /// setting says the UI should present Now Playing.
+    @discardableResult
+    func playNext(_ items: [MediaItem]) -> Bool {
+        guard !items.isEmpty else { return false }
+        guard queue.indices.contains(index) else { return playFromUser(items, startingAt: 0) }
+        let insertAt = index + 1
+        queue = Array(queue.prefix(insertAt)) + items + Array(queue.dropFirst(insertAt))
+        return false
+    }
+
+    /// Insert items after the rest of the current album in the queue. If the
+    /// queue has no more tracks from that album, this falls back to inserting
+    /// immediately after the current track.
+    @discardableResult
+    func playAfterCurrentAlbum(_ items: [MediaItem]) -> Bool {
+        guard !items.isEmpty else { return false }
+        guard queue.indices.contains(index) else { return playFromUser(items, startingAt: 0) }
+
+        let playing = queue[index]
+        var insertAt = index + 1
+        while insertAt < queue.count {
+            let candidate = queue[insertAt]
+            let sameAlbum: Bool
+            if let albumID = playing.albumId, !albumID.isEmpty {
+                sameAlbum = candidate.albumId == albumID
+            } else if let album = playing.album, !album.isEmpty {
+                sameAlbum = candidate.album == album
+            } else {
+                sameAlbum = false
+            }
+            if !sameAlbum { break }
+            insertAt += 1
+        }
+        queue = Array(queue.prefix(insertAt)) + items + Array(queue.dropFirst(insertAt))
+        return false
+    }
+
+    /// Append to the very end of the queue, or start when playback is idle.
+    @discardableResult
+    func addToQueue(_ items: [MediaItem]) -> Bool {
+        guard !items.isEmpty else { return false }
+        guard queue.indices.contains(index) else { return playFromUser(items, startingAt: 0) }
+        queue.append(contentsOf: items)
+        return false
+    }
+
     func togglePlayPause() {
         guard let item = currentItem else { return }
         if player.currentItem?.status == .failed {

@@ -25,10 +25,13 @@
 		A3AFD72212156A0443641961 /* DiscordPresenceActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD3529D91C2FD37B8C1C8517 /* DiscordPresenceActivity.swift */; };
 		A414AF14DF0A81E244F75B98 /* MacNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5FED3D5D3656D66F9FFCF6B /* MacNavigation.swift */; };
 		A44C17A5FBA762DCE68F514F /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC96DE226798902E513FDDA9 /* CredentialStore.swift */; };
+		A45313C5C3370A47445FB1F3 /* meteora-startup.wav in Resources */ = {isa = PBXBuildFile; fileRef = AF6EFF731EF1F352CAAA6B39 /* meteora-startup.wav */; };
 		A46C7FCEB1F2940AF9038DF6 /* MacPlayerBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADA64FEF726981430AA55F40 /* MacPlayerBar.swift */; };
 		A4FAC7766767A3D6D0DE9EB2 /* MacLyricsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A007CC69FC5BC8B728B848F6 /* MacLyricsPanel.swift */; };
 		A59A44ED7ADF55871301D787 /* ArtworkLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC88D83456F74309D8F1C7F9 /* ArtworkLoader.swift */; };
 		A5AC11562D556CD2C3D6DB78 /* MacLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C81FA93B36E024925359A5 /* MacLoginView.swift */; };
+		A5B634DE046832E0B7CD03F4 /* MacQueueMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = A612F8BB802ACA048B594761 /* MacQueueMenuItems.swift */; };
+		A691208D8DE74EE9DAA7419C /* MacLaunchExperience.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9C0D4B79AD7D0EE7404D456 /* MacLaunchExperience.swift */; };
 		A6A2BCC328A6D77A1FEEFE41 /* MacSearchResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC985A2A18D507928DDDE76E /* MacSearchResultsView.swift */; };
 		A70500BEA9E3612ACA875137 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE8537545F06D045A9EB91B /* SessionStore.swift */; };
 		A82CA097C99AE44B6C40B54B /* PlaybackClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A088062CD8B69C2BA47EAF80 /* PlaybackClock.swift */; };
@@ -43,6 +46,7 @@
 		AC23C12D2E7B0F438BCFBC8D /* JellyfinModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C970B06325D45B4EED157F /* JellyfinModels.swift */; };
 		ACE66D411B0D1AABB59E14B5 /* DiscordPresenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A914B4BCBDEFD01A57B3FE /* DiscordPresenceController.swift */; };
 		ACFA4A6716EB8EF8FE662A4D /* MacAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A3D96320EB323E270E541B5A /* MacAssets.xcassets */; };
+		ADB7E59C5DDDEB4A8B9CACC3 /* MacToastCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A58C4B68C75179764A313BE5 /* MacToastCenter.swift */; };
 		AFC7240F1F49F92EC3A1A6C4 /* MacNowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACBB2ABF0723DFA675210259 /* MacNowPlayingView.swift */; };
 		AFD1E45D4DECABB38CCC0C2F /* MacDownloadControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = A337126FEF04E9868A44547F /* MacDownloadControls.swift */; };
 /* End PBXBuildFile section */
@@ -60,14 +64,17 @@
 		A337126FEF04E9868A44547F /* MacDownloadControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacDownloadControls.swift; sourceTree = "<group>"; };
 		A3C970B06325D45B4EED157F /* JellyfinModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinModels.swift; sourceTree = "<group>"; };
 		A3D96320EB323E270E541B5A /* MacAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = MacAssets.xcassets; sourceTree = "<group>"; };
+		A58C4B68C75179764A313BE5 /* MacToastCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacToastCenter.swift; sourceTree = "<group>"; };
 		A5A914B4BCBDEFD01A57B3FE /* DiscordPresenceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscordPresenceController.swift; sourceTree = "<group>"; };
 		A5DA320E4AD0A65541AB145A /* JellyfinClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinClient.swift; sourceTree = "<group>"; };
 		A5FED3D5D3656D66F9FFCF6B /* MacNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacNavigation.swift; sourceTree = "<group>"; };
 		A60986EF02788CCB5F74CD78 /* AppTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTokens.swift; sourceTree = "<group>"; };
+		A612F8BB802ACA048B594761 /* MacQueueMenuItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacQueueMenuItems.swift; sourceTree = "<group>"; };
 		A78B5ED76B3448652A7F4F2F /* MacAlbumsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacAlbumsView.swift; sourceTree = "<group>"; };
 		A843E1F9F71D958A386511F1 /* AudioStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioStats.swift; sourceTree = "<group>"; };
 		A89EB111E306AAD0BF8115DC /* MacCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacCards.swift; sourceTree = "<group>"; };
 		A8CE7F0E12134475854EAFA5 /* DiscordIPC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscordIPC.swift; sourceTree = "<group>"; };
+		A9C0D4B79AD7D0EE7404D456 /* MacLaunchExperience.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacLaunchExperience.swift; sourceTree = "<group>"; };
 		AAE6742D1C05BD92462B4BBD /* AudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayer.swift; sourceTree = "<group>"; };
 		AB8FBB40C501FFA7DC78E2C3 /* MacTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacTheme.swift; sourceTree = "<group>"; };
 		ABE509B507846F221D7C4A5D /* MacMainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMainView.swift; sourceTree = "<group>"; };
@@ -88,6 +95,7 @@
 		AE58C6FF3AB3ED9152FA60DE /* MacInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = MacInfo.plist; sourceTree = "<group>"; };
 		AEC5F42FFEAEDE480CA6F0FF /* LyricsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsService.swift; sourceTree = "<group>"; };
 		AF6646730872585243C5D767 /* MeteoraMusicMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeteoraMusicMacApp.swift; sourceTree = "<group>"; };
+		AF6EFF731EF1F352CAAA6B39 /* meteora-startup.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = meteora-startup.wav; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -119,18 +127,21 @@
 				A337126FEF04E9868A44547F,
 				A03760F892D82CE5C4F345C5,
 				AC40856A0F91611E4A70FC54,
+				A9C0D4B79AD7D0EE7404D456,
 				A1C81FA93B36E024925359A5,
 				A007CC69FC5BC8B728B848F6,
 				ABE509B507846F221D7C4A5D,
 				A5FED3D5D3656D66F9FFCF6B,
 				ACBB2ABF0723DFA675210259,
 				ADA64FEF726981430AA55F40,
+				A612F8BB802ACA048B594761,
 				A01FEF483BEADC6C869AF966,
 				AC985A2A18D507928DDDE76E,
 				A2C45127507B05EA2C982446,
 				AD2CFED45FC2D762A177937E,
 				AD3BB246B4FC9F20B1D4C63C,
 				AB8FBB40C501FFA7DC78E2C3,
+				A58C4B68C75179764A313BE5,
 				AF6646730872585243C5D767
 			);
 			path = Mac;
@@ -161,7 +172,8 @@
 			isa = PBXGroup;
 			children = (
 				A3D96320EB323E270E541B5A,
-				AE58C6FF3AB3ED9152FA60DE
+				AE58C6FF3AB3ED9152FA60DE,
+				AF6EFF731EF1F352CAAA6B39
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -229,18 +241,21 @@
 				AFD1E45D4DECABB38CCC0C2F /* in Sources */,
 				A86A5FF17C62991EA50525D1 /* in Sources */,
 				A11D392C911C313C92F252C7 /* in Sources */,
+				A691208D8DE74EE9DAA7419C /* in Sources */,
 				A5AC11562D556CD2C3D6DB78 /* in Sources */,
 				A4FAC7766767A3D6D0DE9EB2 /* in Sources */,
 				A05E234B807D08CD62FE01D5 /* in Sources */,
 				A414AF14DF0A81E244F75B98 /* in Sources */,
 				AFC7240F1F49F92EC3A1A6C4 /* in Sources */,
 				A46C7FCEB1F2940AF9038DF6 /* in Sources */,
+				A5B634DE046832E0B7CD03F4 /* in Sources */,
 				A2573A2D2A8B7E4E86F8C5A8 /* in Sources */,
 				A6A2BCC328A6D77A1FEEFE41 /* in Sources */,
 				A9AD10650597409418F74FAC /* in Sources */,
 				A0667404CA6760F65F2F3CAE /* in Sources */,
 				A195147026E2296D0A01B041 /* in Sources */,
 				A858D505E960EFF5D852E7C9 /* in Sources */,
+				ADB7E59C5DDDEB4A8B9CACC3 /* in Sources */,
 				A8ED1D32E1A2DC367CEA0CE8 /* in Sources */,
 				A3A08186A55EA6FA47016376 /* in Sources */,
 				AC23C12D2E7B0F438BCFBC8D /* in Sources */,
@@ -265,6 +280,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				ACFA4A6716EB8EF8FE662A4D /* in Resources */,
+				A45313C5C3370A47445FB1F3 /* in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

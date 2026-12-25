@@ -361,8 +361,15 @@ def main() -> int:
     project.add_resource(assets_path, assets_name, assets_name, "folder.assetcatalog", target)
     info_path = f"{platform_dir}/Resources/{info_name}"
     info_ref = project.add_ref(f"res:{info_path}", info_name, "text.plist.xml")
+    startup_sound_path = f"{platform_dir}/Resources/meteora-startup.wav"
+    startup_sound_ref = project.add_ref(
+        f"res:{startup_sound_path}", "meteora-startup.wav", "audio.wav"
+    )
+    project.add_resource(
+        startup_sound_path, "meteora-startup.wav", "meteora-startup.wav", "audio.wav", target
+    )
     resources_group = project.add_group(
-        f"group:{platform_dir}/Resources", [assets_ref, info_ref], path="Resources"
+        f"group:{platform_dir}/Resources", [assets_ref, info_ref, startup_sound_ref], path="Resources"
     )
     platform_group = project.add_group(
         f"group:{platform_dir}", [source_group, resources_group], path=platform_dir

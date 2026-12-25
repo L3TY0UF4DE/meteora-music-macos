@@ -99,6 +99,7 @@ struct MacSongRow: View {
         }
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
+        .contextMenu { MacQueueMenuItems(songs: [song]) }
     }
 
     private var rowContent: some View {

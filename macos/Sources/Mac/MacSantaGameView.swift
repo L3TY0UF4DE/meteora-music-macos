@@ -273,6 +273,7 @@ struct MacSantaGameView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var game = SantaGameModel()
     @State private var keyMonitor: Any?
+    @State private var spriteCache = SantaSpriteCache()
 
     private let ticker = Timer.publish(every: 1.0 / 60.0, on: .main, in: .common).autoconnect()
 
@@ -320,7 +321,12 @@ struct MacSantaGameView: View {
             game.clearInputs()
         }
         .onReceive(ticker) { _ in
-            game.tick()
+            // Pause while the app is in the background and stop once the
+            // ending card is up. The snow layer handles its own display-link
+            // scheduling.
+            if NSApp.isActive, game.snapshot.phase == .playing {
+                game.tick()
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
             game.clearInputs()
@@ -514,6 +520,7 @@ struct MacSantaGameView: View {
         var context = input
         let snapshot = game.snapshot
         let scale = max(0.1, size.height / SantaGameLevel.height)
+        spriteCache.prepare(in: context, scale: scale)
         let visibleWidth = size.width / scale
         let cameraX = max(
             0,
@@ -522,6 +529,8 @@ struct MacSantaGameView: View {
                 snapshot.santaX - visibleWidth * 0.33
             )
         )
+        let leftEdge = cameraX - 40
+        let rightEdge = cameraX + visibleWidth + 40
 
         func x(_ value: CGFloat) -> CGFloat {
             (value - cameraX) * scale
@@ -578,6 +587,7 @@ struct MacSantaGameView: View {
                 let peakX = (CGFloat(index) * spacing + CGFloat(layer == 0 ? 70 : 235) - cameraX * parallax) * scale
                 let halfWidth = spacing * 0.56 * scale
                 let peakY = baseY - amplitude * scale
+                guard peakX + halfWidth > -20, peakX - halfWidth < size.width + 20 else { continue }
 
                 var mountain = Path()
                 mountain.move(to: CGPoint(x: peakX - halfWidth, y: baseY))
@@ -596,7 +606,8 @@ struct MacSantaGameView: View {
         }
 
         // Ground and platform ledges.
-        for platform in SantaGameLevel.surfaces {
+        for platform in SantaGameLevel.surfaces
+        where platform.x + platform.width > leftEdge && platform.x < rightEdge {
             let rect = worldRect(platform.x, platform.top, platform.width, platform.height)
             let radius = (platform.kind == .ground ? 14 : 11) * scale
             let baseColor = platform.kind == .ground
@@ -617,13 +628,11 @@ struct MacSantaGameView: View {
         }
 
         // Snowmen along the ground.
-        for hazard in SantaGameLevel.hazards {
+        for hazard in SantaGameLevel.hazards where hazard.x > leftEdge && hazard.x < rightEdge {
             let point = CGPoint(x: x(hazard.x), y: y(SantaGameLevel.groundTop) + 3 * scale)
-            context.draw(
-                Text("⛄️").font(.system(size: 48 * scale)),
-                at: point,
-                anchor: .bottom
-            )
+            if let snowman = spriteCache.snowman {
+                context.draw(snowman, at: point, anchor: .bottom)
+            }
         }
 
         // The goal sleigh, with a soft pulse once every present is aboard.
@@ -643,14 +652,13 @@ struct MacSantaGameView: View {
             )
             context.fill(Path(ellipseIn: glowRect), with: .color(Color.yellow.opacity(pulse * 0.20)))
         }
-        context.draw(
-            Text("🛷").font(.system(size: 72 * scale)),
-            at: sleighPoint,
-            anchor: .bottom
-        )
+        if let sleigh = spriteCache.sleigh {
+            context.draw(sleigh, at: sleighPoint, anchor: .bottom)
+        }
 
         // Unrescued presents gently bob on their platforms.
-        for present in SantaGameLevel.presents where !snapshot.rescued.contains(present.id) {
+        for present in SantaGameLevel.presents
+        where present.x > leftEdge && present.x < rightEdge && !snapshot.rescued.contains(present.id) {
             let bob = CGFloat(sin(snapshot.time * 2.4 + Double(present.id) * 1.35)) * 3.5
             let point = CGPoint(x: x(present.x), y: y(present.y) + bob * scale)
             let haloRadius = 27 * scale
@@ -663,11 +671,9 @@ struct MacSantaGameView: View {
                 )),
                 with: .color(Color.yellow.opacity(0.075))
             )
-            context.draw(
-                Text("🎁").font(.system(size: 38 * scale)),
-                at: point,
-                anchor: .center
-            )
+            if let present = spriteCache.present {
+                context.draw(present, at: point, anchor: .center)
+            }
         }
 
         // Santa, with a small shadow and a brief blink after a respawn.
@@ -684,11 +690,9 @@ struct MacSantaGameView: View {
         context.fill(Path(ellipseIn: shadowRect), with: .color(.black.opacity(0.26)))
 
         if snapshot.time >= snapshot.invincibleUntil || Int(snapshot.time * 14) % 2 == 0 {
-            context.draw(
-                Text("🎅").font(.system(size: 63 * scale)),
-                at: santaPoint,
-                anchor: .bottom
-            )
+            if let santa = spriteCache.santa {
+                context.draw(santa, at: santaPoint, anchor: .bottom)
+            }
         }
     }
 
@@ -727,6 +731,25 @@ struct MacSantaGameView: View {
             NSEvent.removeMonitor(keyMonitor)
             self.keyMonitor = nil
         }
+    }
+}
+
+/// Emoji text is surprisingly expensive to reshape. Resolving the four
+/// sprites once per scale keeps the per-frame Canvas cost to image blits.
+private final class SantaSpriteCache {
+    private var scale: CGFloat = 0
+    var santa: GraphicsContext.ResolvedText?
+    var present: GraphicsContext.ResolvedText?
+    var snowman: GraphicsContext.ResolvedText?
+    var sleigh: GraphicsContext.ResolvedText?
+
+    func prepare(in context: GraphicsContext, scale: CGFloat) {
+        guard abs(self.scale - scale) > 0.0001 || santa == nil else { return }
+        self.scale = scale
+        santa = context.resolve(Text("🎅").font(.system(size: 63 * scale)))
+        present = context.resolve(Text("🎁").font(.system(size: 38 * scale)))
+        snowman = context.resolve(Text("⛄️").font(.system(size: 48 * scale)))
+        sleigh = context.resolve(Text("🛷").font(.system(size: 72 * scale)))
     }
 }
 

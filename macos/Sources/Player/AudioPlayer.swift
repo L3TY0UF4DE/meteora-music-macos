@@ -15,6 +15,17 @@ final class AudioPlayer: ObservableObject {
     @Published private(set) var isPlaying = false
     @Published private(set) var isBuffering = false
     @Published var errorMessage: String?
+    @Published var volume: Double = 1.0 {
+        didSet {
+            let clamped = min(max(volume, 0), 1)
+            if clamped != volume {
+                volume = clamped
+                return
+            }
+            player.volume = Float(clamped)
+            UserDefaults.standard.set(clamped, forKey: AudioPlayer.volumePreferenceKey)
+        }
+    }
 
     /// Playback position lives in a separate observable so list screens that
     /// only care about state changes don't redraw on every 0.25s time tick.
@@ -30,6 +41,7 @@ final class AudioPlayer: ObservableObject {
     private var streamURL: ((MediaItem) -> URL?)?
     private var imageURL: ((String, Int) -> URL?)?
     private let reporter = PlaybackReporter()
+    private static let volumePreferenceKey = "meteora.volume"
 
     var currentItem: MediaItem? {
         queue.indices.contains(index) ? queue[index] : nil
@@ -46,6 +58,10 @@ final class AudioPlayer: ObservableObject {
     }
 
     init() {
+        let savedVolume = UserDefaults.standard.object(forKey: Self.volumePreferenceKey) as? Double ?? 1.0
+        let initialVolume = min(max(savedVolume, 0), 1)
+        player.volume = Float(initialVolume)
+        volume = initialVolume
         configureAudioSession()
         addPeriodicTimeObserver()
         observeTimeControlStatus()

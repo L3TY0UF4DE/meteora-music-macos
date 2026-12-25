@@ -288,6 +288,7 @@ struct MacNowPlayingView: View {
     // MARK: - Transport
 
     private func transport(for track: MediaItem) -> some View {
+        VStack(spacing: 12) {
         ZStack {
             HStack(spacing: 16) {
                 Button {
@@ -378,6 +379,26 @@ struct MacNowPlayingView: View {
             }
         }
         .foregroundStyle(.white)
+
+        volumeControl
+        }
+    }
+
+    private var volumeControl: some View {
+        HStack(spacing: 9) {
+            Image(systemName: "speaker.fill")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.42))
+            Slider(value: $player.volume, in: 0...1)
+                .tint(Theme.accentBright)
+                .accessibilityLabel("Volume")
+            Image(systemName: "speaker.wave.3.fill")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.58))
+        }
+        .padding(.horizontal, 12)
+        .frame(width: 340, height: 32)
+        .background(.white.opacity(0.055), in: Capsule())
     }
 
     private func errorPanel(message: String) -> some View {

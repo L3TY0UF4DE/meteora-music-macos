@@ -1,13 +1,20 @@
+import AppKit
 import SwiftUI
 
-/// Full desktop player page, pushed inside the main window's navigation stack.
-/// The sidebar and library remain underneath; the window's native Back button
-/// returns to the exact album or artist the listener came from.
+/// Full-window Now Playing for macOS. The hero state keeps the cover, metadata,
+/// fidelity card and transport centered. The two floating buttons switch to a
+/// focused two-column Lyrics or Up Next layout, similar in flow to Apple
+/// Music's Now Playing window but made from Meteora's own glass controls.
 struct MacNowPlayingView: View {
     @EnvironmentObject private var player: AudioPlayer
     @EnvironmentObject private var sessionStore: SessionStore
     @EnvironmentObject private var navigation: MacNavigation
     @EnvironmentObject private var downloads: DownloadStore
+
+    private var client: JellyfinClient? { sessionStore.client() }
+    private var upcomingCount: Int { max(0, player.queue.count - player.index - 1) }
+
+    @State private var isFullScreen = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -15,37 +22,42 @@ struct MacNowPlayingView: View {
                 ambientBackground
 
                 if let track = player.currentItem {
-                    HStack(alignment: .top, spacing: 28) {
-                        leftColumn(for: track, size: proxy.size)
-                            .frame(width: leftWidth(for: proxy.size))
+                    VStack(spacing: 0) {
+                        topBar
+                        Spacer(minLength: 6)
 
-                        rightPanel(for: track)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        if navigation.nowPlayingPanel == nil {
+                            hero(for: track, size: proxy.size)
+                        } else {
+                            split(for: track, size: proxy.size)
+                        }
                     }
-                    .padding(.horizontal, 32)
-                    .padding(.top, 22)
-                    .padding(.bottom, 24)
-                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
+                    .padding(.horizontal, 30)
+                    .padding(.top, 16)
+                    .padding(.bottom, 66)
+
+                    panelSwitcher
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                        .padding(.horizontal, 30)
+                        .padding(.bottom, 22)
                 } else {
                     emptyState
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
         }
-        .onExitCommand {
-            navigation.closeNowPlaying()
+        .onExitCommand { navigation.closeNowPlaying() }
+        .onAppear { isFullScreen = activeWindow?.styleMask.contains(.fullScreen) ?? false }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { _ in
+            isFullScreen = true
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification)) { _ in
+            isFullScreen = false
+        }
+        .animation(.easeInOut(duration: 0.22), value: navigation.nowPlayingPanel)
     }
 
-    private func leftWidth(for size: CGSize) -> CGFloat {
-        min(470, max(380, size.width * 0.42))
-    }
-
-    private var upcomingCount: Int {
-        max(0, player.queue.count - player.index - 1)
-    }
-
-    // MARK: - Ambient backdrop
+    // MARK: - Backdrop
 
     private var ambientBackground: some View {
         ZStack {
@@ -77,66 +89,177 @@ struct MacNowPlayingView: View {
         .ignoresSafeArea()
     }
 
-    private var client: JellyfinClient? {
-        sessionStore.client()
+    // MARK: - Chrome
+
+    private var topBar: some View {
+        ZStack {
+            Text("NOW PLAYING")
+                .font(.system(size: 10.5, weight: .semibold))
+                .tracking(1.5)
+                .foregroundStyle(.white.opacity(0.52))
+
+            HStack {
+                Button {
+                    navigation.closeNowPlaying()
+                } label: {
+                    Image(systemName: "xmark")
+                }
+                .buttonStyle(MacIconButtonStyle(size: 36))
+                .help("Close Now Playing (Esc)")
+                .accessibilityLabel("Close Now Playing")
+
+                Spacer(minLength: 0)
+
+                Button {
+                    toggleWindowFullScreen()
+                } label: {
+                    Image(systemName: isFullScreen
+                        ? "arrow.down.right.and.arrow.up.left"
+                        : "arrow.up.left.and.arrow.down.right")
+                }
+                .buttonStyle(MacIconButtonStyle(size: 36, active: isFullScreen))
+                .help(isFullScreen ? "Exit Full Screen" : "Enter Full Screen")
+                .accessibilityLabel(isFullScreen ? "Exit Full Screen" : "Enter Full Screen")
+            }
+        }
+        .frame(height: 36)
     }
 
-    // MARK: - Player column
+    private var activeWindow: NSWindow? {
+        NSApp.keyWindow ?? NSApp.windows.first(where: { $0.isVisible && $0.canBecomeMain })
+    }
 
-    private func leftColumn(for track: MediaItem, size: CGSize) -> some View {
-        let columnWidth = leftWidth(for: size)
-        let artSize = min(428, max(220, size.height - 312), columnWidth)
-        let artURL = client?.resolvedImageURL(itemID: track.artworkItemID, maxHeight: 1000)
+    private func toggleWindowFullScreen() {
+        activeWindow?.toggleFullScreen(nil)
+    }
 
-        return VStack(alignment: .leading, spacing: 0) {
+    private var panelSwitcher: some View {
+        HStack(spacing: 8) {
+            panelToggle(.lyrics, symbol: "quote.bubble", label: "Lyrics")
+            panelToggle(.queue, symbol: "text.line.last.and.arrowtriangle.forward", label: "Up Next")
+        }
+    }
+
+    private func panelToggle(_ target: NowPlayingPanel, symbol: String, label: String) -> some View {
+        let isActive = navigation.nowPlayingPanel == target
+        return Button {
+            withAnimation(.easeInOut(duration: 0.20)) {
+                navigation.nowPlayingPanel = isActive ? nil : target
+            }
+        } label: {
+            Image(systemName: isActive && target == .lyrics ? "quote.bubble.fill" : symbol)
+        }
+        .buttonStyle(MacIconButtonStyle(size: 36, active: isActive))
+        .help(isActive ? "Hide \(label)" : "Show \(label)")
+        .accessibilityLabel(isActive ? "Hide \(label)" : "Show \(label)")
+    }
+
+    // MARK: - Hero and panel layouts
+
+    private func hero(for track: MediaItem, size: CGSize) -> some View {
+        let artSize = min(360, max(200, min(size.height - 430, size.width * 0.36)))
+
+        return VStack(spacing: 0) {
             Spacer(minLength: 0)
 
-            MacArtworkView(
-                url: artURL,
-                size: artSize,
-                cornerRadius: 22,
-                symbol: "music.note"
-            )
-            .shadow(color: .black.opacity(0.56), radius: 32, y: 16)
-            .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(.white.opacity(0.13), lineWidth: 0.9)
-            }
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.bottom, 18)
+            artwork(for: track, size: artSize)
+                .padding(.bottom, 20)
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(track.name)
-                    .font(.system(size: 25, weight: .bold))
-                    .tracking(-0.3)
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+            titleBlock(for: track, centered: true, titleSize: 28, metaSize: 14)
 
-                Text(metadataLine(for: track))
-                    .font(.system(size: 13.5, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.62))
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            fidelity(for: track)
+                .frame(maxWidth: 390)
+                .padding(.top, 12)
 
             MacNowPlayingScrubber()
-                .padding(.top, 13)
-                .padding(.bottom, 13)
+                .frame(maxWidth: 470)
+                .padding(.top, 12)
+                .padding(.bottom, 10)
 
-            transport
-                .padding(.bottom, 13)
-
-            if let errorMessage = player.errorMessage {
-                errorPanel(message: errorMessage)
-            } else {
-                MacQualityCard(stats: track.stats, expanded: true)
-            }
+            transport(for: track)
+                .frame(maxWidth: 360)
 
             Spacer(minLength: 0)
         }
-        .frame(maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func split(for track: MediaItem, size: CGSize) -> some View {
+        let columnWidth = min(420, max(300, size.width * 0.34))
+        let artSize = min(columnWidth, max(180, size.height - 450))
+
+        return HStack(alignment: .center, spacing: 28) {
+            VStack(alignment: .leading, spacing: 0) {
+                Spacer(minLength: 0)
+
+                artwork(for: track, size: artSize)
+                    .padding(.bottom, 18)
+
+                titleBlock(for: track, centered: false, titleSize: 23, metaSize: 13.5)
+
+                fidelity(for: track)
+                    .padding(.top, 12)
+
+                MacNowPlayingScrubber()
+                    .padding(.top, 12)
+                    .padding(.bottom, 10)
+
+                transport(for: track)
+
+                Spacer(minLength: 0)
+            }
+            .frame(width: columnWidth)
+
+            if navigation.nowPlayingPanel == .lyrics {
+                // Lyrics float directly over the ambient artwork, with no
+                // glass card or panel chrome around them.
+                MacLyricsPanel(track: track, client: client)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.horizontal, 16)
+            } else {
+                panelSurface(for: track)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func artwork(for track: MediaItem, size: CGFloat, cornerRadius: CGFloat = 22) -> some View {
+        MacArtworkView(
+            url: client?.resolvedImageURL(itemID: track.artworkItemID, maxHeight: 1000),
+            size: size,
+            cornerRadius: cornerRadius,
+            symbol: "music.note"
+        )
+        .shadow(color: .black.opacity(0.56), radius: 32, y: 16)
+        .overlay {
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .strokeBorder(.white.opacity(0.13), lineWidth: 0.9)
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
+    }
+
+    private func titleBlock(
+        for track: MediaItem,
+        centered: Bool,
+        titleSize: CGFloat,
+        metaSize: CGFloat
+    ) -> some View {
+        VStack(alignment: centered ? .center : .leading, spacing: 4) {
+            Text(track.name)
+                .font(.system(size: titleSize, weight: .bold))
+                .tracking(-0.4)
+                .foregroundStyle(.white)
+                .lineLimit(2)
+                .multilineTextAlignment(centered ? .center : .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+
+            Text(metadataLine(for: track))
+                .font(.system(size: metaSize, weight: .medium))
+                .foregroundStyle(.white.opacity(0.62))
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
     }
 
     private func metadataLine(for track: MediaItem) -> String {
@@ -147,92 +270,83 @@ struct MacNowPlayingView: View {
         return parts.isEmpty ? "Unknown artist" : parts.joined(separator: " • ")
     }
 
-    private var transport: some View {
-        HStack(spacing: 16) {
-            Spacer(minLength: 0)
+    @ViewBuilder
+    private func fidelity(for track: MediaItem) -> some View {
+        if let message = player.errorMessage {
+            errorPanel(message: message)
+        } else {
+            MacQualityCard(stats: track.stats, expanded: false)
+        }
+    }
 
-            Button {
-                player.previous()
-            } label: {
-                Image(systemName: "backward.fill")
-            }
-            .buttonStyle(MacIconButtonStyle(size: 36))
-            .disabled(!player.hasPrevious)
-            .opacity(player.hasPrevious ? 0.92 : 0.26)
-            .help("Previous Track (⌘←)")
-            .accessibilityLabel("Previous track")
+    // MARK: - Transport
 
-            Button {
-                player.togglePlayPause()
-            } label: {
-                ZStack {
-                    Circle()
-                        .fill(.white)
-                        .frame(width: 54, height: 54)
-                        .shadow(color: .black.opacity(0.36), radius: 14, y: 7)
-                    if player.isBuffering {
-                        ProgressView()
-                            .controlSize(.small)
-                            .tint(.black)
-                    } else {
-                        Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                            .font(.system(size: 20, weight: .bold))
-                            .foregroundStyle(.black)
-                            .offset(x: player.isPlaying ? 0 : 2)
-                    }
-                }
-                .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .help(player.isPlaying ? "Pause (Space)" : "Play (Space)")
-            .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
-
-            Button {
-                player.next()
-            } label: {
-                Image(systemName: "forward.fill")
-            }
-            .buttonStyle(MacIconButtonStyle(size: 36))
-            .disabled(!player.hasNext)
-            .opacity(player.hasNext ? 0.92 : 0.26)
-            .help("Next Track (⌘→)")
-            .accessibilityLabel("Next track")
-
-            Button {
-                withAnimation(.easeInOut(duration: 0.18)) {
-                    navigation.nowPlayingPanel = navigation.nowPlayingPanel == .lyrics
-                        ? .queue
-                        : .lyrics
-                }
-            } label: {
-                Image(systemName: navigation.nowPlayingPanel == .lyrics
-                    ? "quote.bubble.fill"
-                    : "quote.bubble")
-            }
-            .buttonStyle(
-                MacIconButtonStyle(
-                    size: 36,
-                    active: navigation.nowPlayingPanel == .lyrics
-                )
-            )
-            .help(navigation.nowPlayingPanel == .lyrics ? "Show Up Next" : "Show Lyrics")
-            .accessibilityLabel(
-                navigation.nowPlayingPanel == .lyrics ? "Hide lyrics" : "Show lyrics"
-            )
-
-            if let track = player.currentItem, let client {
-                let state = downloads.state(for: track.id)
+    private func transport(for track: MediaItem) -> some View {
+        ZStack {
+            HStack(spacing: 16) {
                 Button {
-                    downloads.toggle(track, client: client)
+                    player.previous()
                 } label: {
-                    MacDownloadGlyph(state: state, size: 15)
+                    Image(systemName: "backward.fill")
                 }
-                .buttonStyle(MacIconButtonStyle(size: 36, active: downloads.isDownloaded(track.id)))
-                .help(state.helpText)
-                .accessibilityLabel(state.actionLabel)
+                .buttonStyle(MacIconButtonStyle(size: 36))
+                .disabled(!player.hasPrevious)
+                .opacity(player.hasPrevious ? 0.92 : 0.26)
+                .help("Previous Track (⌘←)")
+                .accessibilityLabel("Previous track")
+
+                Button {
+                    player.togglePlayPause()
+                } label: {
+                    ZStack {
+                        Circle()
+                            .fill(.white)
+                            .frame(width: 54, height: 54)
+                            .shadow(color: .black.opacity(0.36), radius: 14, y: 7)
+                        if player.isBuffering {
+                            ProgressView()
+                                .controlSize(.small)
+                                .tint(.black)
+                        } else {
+                            Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                                .font(.system(size: 20, weight: .bold))
+                                .foregroundStyle(.black)
+                                .offset(x: player.isPlaying ? 0 : 2)
+                        }
+                    }
+                    .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .help(player.isPlaying ? "Pause (Space)" : "Play (Space)")
+                .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+
+                Button {
+                    player.next()
+                } label: {
+                    Image(systemName: "forward.fill")
+                }
+                .buttonStyle(MacIconButtonStyle(size: 36))
+                .disabled(!player.hasNext)
+                .opacity(player.hasNext ? 0.92 : 0.26)
+                .help("Next Track (⌘→)")
+                .accessibilityLabel("Next track")
             }
 
-            Spacer(minLength: 0)
+            HStack {
+                Spacer(minLength: 0)
+
+                if let client {
+                    let state = downloads.state(for: track.id)
+                    Button {
+                        downloads.toggle(track, client: client)
+                    } label: {
+                        MacDownloadGlyph(state: state, size: 15)
+                    }
+                    .buttonStyle(MacIconButtonStyle(size: 36, active: downloads.isDownloaded(track.id)))
+                    .help(state.helpText)
+                    .accessibilityLabel(state.actionLabel)
+                }
+            }
         }
         .foregroundStyle(.white)
     }
@@ -278,44 +392,39 @@ struct MacNowPlayingView: View {
         }
     }
 
-    // MARK: - Right panel
+    // MARK: - Lyrics / Up Next right panel
 
-    private func rightPanel(for track: MediaItem) -> some View {
+    private func panelSurface(for track: MediaItem) -> some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                Picker("Now Playing panel", selection: $navigation.nowPlayingPanel) {
-                    ForEach(NowPlayingPanel.allCases) { panel in
-                        Text(panel.title).tag(panel)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(width: 208)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(navigation.nowPlayingPanel == .lyrics ? "Lyrics" : "Up Next")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(.white)
 
                 Spacer(minLength: 0)
 
-                Text(statusText)
+                Text(panelStatusText)
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Theme.textTertiary)
                     .lineLimit(1)
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 16)
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
             .padding(.bottom, 12)
 
             Divider()
                 .overlay(Theme.hairline)
 
-            Group {
-                switch navigation.nowPlayingPanel {
+            if let panel = navigation.nowPlayingPanel {
+                switch panel {
                 case .lyrics:
                     MacLyricsPanel(track: track, client: client)
                 case .queue:
                     MacQueuePanel(client: client)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
             LinearGradient(
                 colors: [
@@ -334,12 +443,11 @@ struct MacNowPlayingView: View {
         .shadow(color: .black.opacity(0.24), radius: 24, y: 12)
     }
 
-    private var statusText: String {
-        switch navigation.nowPlayingPanel {
-        case .lyrics:
-            return "Jellyfin lyrics"
-        case .queue:
-            return upcomingCount == 0 ? "Queue" : "\(upcomingCount) up next"
+    private var panelStatusText: String {
+        guard let panel = navigation.nowPlayingPanel else { return "" }
+        switch panel {
+        case .lyrics: return "Jellyfin lyrics"
+        case .queue: return upcomingCount == 0 ? "Queue" : "\(upcomingCount) up next"
         }
     }
 

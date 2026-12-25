@@ -57,7 +57,7 @@ final class MacNavigation: ObservableObject {
     @Published var sidebar: MacSidebarItem? = .home
     @Published var searchText = ""
     @Published var searchFocusRequest = 0
-    @Published var nowPlayingPanel: NowPlayingPanel = .lyrics
+    @Published var nowPlayingPanel: NowPlayingPanel? = nil
     @Published var path: [MacRoute] = []
 
     var isShowingNowPlaying: Bool {
@@ -72,9 +72,7 @@ final class MacNavigation: ObservableObject {
     /// window), preserving the library stack underneath so Back returns to
     /// the album or artist the listener came from.
     func openNowPlaying(panel: NowPlayingPanel? = nil) {
-        if let panel {
-            nowPlayingPanel = panel
-        }
+        nowPlayingPanel = panel
         if path.last != .nowPlaying {
             path.append(.nowPlaying)
         }

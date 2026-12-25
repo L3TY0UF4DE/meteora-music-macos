@@ -182,7 +182,7 @@ private struct MacSyncedLyricRow: View {
     var body: some View {
         Button(action: seek) {
             Text(line.text)
-                .font(.system(size: 21, weight: isActive ? .bold : .semibold))
+                .font(.system(size: 23, weight: isActive ? .bold : .semibold))
                 .foregroundStyle(
                     isActive
                         ? Color.white
@@ -191,16 +191,8 @@ private struct MacSyncedLyricRow: View {
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 8)
+                .padding(.vertical, 9)
                 .padding(.horizontal, 8)
-                .background {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(
-                            isActive
-                                ? Color.white.opacity(0.065)
-                                : Color.white.opacity(hovering ? 0.040 : 0)
-                        )
-                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

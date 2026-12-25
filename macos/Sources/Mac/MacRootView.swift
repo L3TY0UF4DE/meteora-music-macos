@@ -35,7 +35,7 @@ struct MacRootView: View {
                 LyricsService.shared.clear()
                 navigation.sidebar = .home
                 navigation.searchText = ""
-                navigation.nowPlayingPanel = .lyrics
+                navigation.nowPlayingPanel = nil
                 navigation.returnToLibrary()
             }
         }

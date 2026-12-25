@@ -15,6 +15,7 @@ struct MacMainView: View {
     @StateObject private var library: LibraryStore
     @FocusState private var searchFocused: Bool
     @Environment(\.openSettings) private var openSettings
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
 
     init(session: JellyfinSession, client: JellyfinClient) {
         self.session = session
@@ -53,7 +54,7 @@ struct MacMainView: View {
     }
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columnVisibility) {
             sidebar
                 .navigationSplitViewColumnWidth(min: 210, ideal: 232, max: 290)
         } detail: {
@@ -90,6 +91,15 @@ struct MacMainView: View {
                     .help("Open Now Playing (⇧⌘N)")
                     .accessibilityLabel("Open Now Playing")
                 }
+            }
+        }
+        .toolbarVisibility(navigation.isShowingNowPlaying ? .hidden : .visible, for: .windowToolbar)
+        .onAppear {
+            columnVisibility = navigation.isShowingNowPlaying ? .detailOnly : .all
+        }
+        .onChange(of: navigation.isShowingNowPlaying) { _, isShowing in
+            withAnimation(.easeInOut(duration: 0.20)) {
+                columnVisibility = isShowing ? .detailOnly : .all
             }
         }
         .onChange(of: navigation.sidebar) { _, _ in

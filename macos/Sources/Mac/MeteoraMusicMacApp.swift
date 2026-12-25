@@ -40,9 +40,17 @@ struct MeteoraMusicMacApp: App {
                         withAnimation(.easeInOut(duration: 0.25)) {
                             showHolidayMessage = false
                         }
+                        scheduleWhatsNewAfterLaunch()
                     }
                     .transition(.opacity)
                     .zIndex(30)
+                }
+                if let whatsNew = updater.whatsNew {
+                    MacWhatsNewView(info: whatsNew) {
+                        updater.dismissWhatsNew()
+                    }
+                    .transition(.opacity)
+                    .zIndex(35)
                 }
                 MacUpdateActivityView()
                     .zIndex(40)
@@ -81,6 +89,7 @@ struct MeteoraMusicMacApp: App {
                 if !isPresented {
                     presentHolidayGreetingIfNeeded()
                     updater.checkForUpdatesAutomatically()
+                    scheduleWhatsNewAfterLaunch()
                 }
             }
         }
@@ -93,6 +102,10 @@ struct MeteoraMusicMacApp: App {
                     updater.checkForUpdates(manual: true)
                 }
                 .disabled(updater.isBusy)
+                Button("What's New…") {
+                    updater.showWhatsNew()
+                }
+                .disabled(updater.isBusy || updater.whatsNew != nil)
             }
         }
 
@@ -118,6 +131,16 @@ struct MeteoraMusicMacApp: App {
             withAnimation(.easeInOut(duration: 0.35)) {
                 showHolidayMessage = true
             }
+        }
+    }
+
+    private func scheduleWhatsNewAfterLaunch() {
+        Task { @MainActor in
+            // Let the splash fade, and never stack this on top of the
+            // Christmas note — its dismiss closure schedules this again.
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            guard !showHolidayMessage else { return }
+            updater.presentWhatsNewIfNeededAfterLaunch()
         }
     }
 }

@@ -49,6 +49,7 @@
 		AC23C12D2E7B0F438BCFBC8D /* JellyfinModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C970B06325D45B4EED157F /* JellyfinModels.swift */; };
 		ACE66D411B0D1AABB59E14B5 /* DiscordPresenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A914B4BCBDEFD01A57B3FE /* DiscordPresenceController.swift */; };
 		ACFA4A6716EB8EF8FE662A4D /* MacAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A3D96320EB323E270E541B5A /* MacAssets.xcassets */; };
+		AD87CAC02D0E31C57E0B8C96 /* MacWhatsNewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF79EE96A5D9442D8DC88A16 /* MacWhatsNewView.swift */; };
 		ADB7E59C5DDDEB4A8B9CACC3 /* MacToastCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A58C4B68C75179764A313BE5 /* MacToastCenter.swift */; };
 		AF67699FF868AAABFE95B62B /* MacSantaGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACEDCAA9EDA3EC8A64C1FD30 /* MacSantaGameView.swift */; };
 		AFC7240F1F49F92EC3A1A6C4 /* MacNowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACBB2ABF0723DFA675210259 /* MacNowPlayingView.swift */; };
@@ -104,6 +105,7 @@
 		AEC5F42FFEAEDE480CA6F0FF /* LyricsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsService.swift; sourceTree = "<group>"; };
 		AF6646730872585243C5D767 /* MeteoraMusicMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeteoraMusicMacApp.swift; sourceTree = "<group>"; };
 		AF6EFF731EF1F352CAAA6B39 /* meteora-startup.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = meteora-startup.wav; sourceTree = "<group>"; };
+		AF79EE96A5D9442D8DC88A16 /* MacWhatsNewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWhatsNewView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -154,6 +156,7 @@
 				AB8FBB40C501FFA7DC78E2C3,
 				A58C4B68C75179764A313BE5,
 				AA9AFCE072D9EAC4C4B1A422,
+				AF79EE96A5D9442D8DC88A16,
 				AF6646730872585243C5D767
 			);
 			path = Mac;
@@ -272,6 +275,7 @@
 				A858D505E960EFF5D852E7C9 /* in Sources */,
 				ADB7E59C5DDDEB4A8B9CACC3 /* in Sources */,
 				A9CFA2B084D4DCC5524EC11C /* in Sources */,
+				AD87CAC02D0E31C57E0B8C96 /* in Sources */,
 				A8ED1D32E1A2DC367CEA0CE8 /* in Sources */,
 				A3A08186A55EA6FA47016376 /* in Sources */,
 				AC23C12D2E7B0F438BCFBC8D /* in Sources */,

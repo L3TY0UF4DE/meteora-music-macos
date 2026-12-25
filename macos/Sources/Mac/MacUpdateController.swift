@@ -6,9 +6,20 @@ import SwiftUI
 struct MacUpdateInfo: Equatable {
     let tag: String
     let version: String
+    let name: String
+    let notes: String
+    let releaseURL: URL?
     let assetName: String
     let assetURL: URL
     let expectedSHA256: String?
+}
+
+struct MacWhatsNewInfo: Identifiable, Equatable {
+    let id = UUID()
+    let version: String
+    let name: String
+    let notes: String
+    let releaseURL: URL?
 }
 
 struct MacUpdatePrompt: Identifiable {
@@ -33,13 +44,16 @@ final class MacUpdateController: ObservableObject {
     @Published var prompt: MacUpdatePrompt?
     @Published private(set) var activity: MacUpdateActivity?
     @Published private(set) var isChecking = false
+    @Published var whatsNew: MacWhatsNewInfo?
 
     private static let latestReleaseURL = URL(
         string: "https://api.github.com/repos/L3TY0UF4DE/meteora-music-macos/releases/latest"
     )!
     private static let skippedUpdateKey = "meteora.skippedUpdateTag"
     private static let lastAutomaticCheckKey = "meteora.lastAutomaticUpdateCheck"
+    private static let lastSeenWhatsNewKey = "meteora.lastSeenWhatsNewVersion"
     private static let automaticCheckInterval: TimeInterval = 24 * 60 * 60
+    private var whatsNewFetchInFlight = false
 
     private var feedURL: URL {
         #if DEBUG
@@ -117,6 +131,67 @@ final class MacUpdateController: ObservableObject {
         prompt = nil
     }
 
+    /// Called after the splash has had time to settle. Fetches the current
+    /// version's GitHub release notes once, and presents them after an update.
+    func presentWhatsNewIfNeededAfterLaunch() {
+        guard whatsNew == nil, !whatsNewFetchInFlight else { return }
+        guard UserDefaults.standard.string(forKey: Self.lastSeenWhatsNewKey) != currentVersion else { return }
+        whatsNewFetchInFlight = true
+
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.whatsNewFetchInFlight = false }
+            do {
+                let info = try await self.fetchLatestUpdate()
+                guard let latest = MacSemanticVersion(info.version),
+                      let current = MacSemanticVersion(self.currentVersion),
+                      !(latest < current), !(current < latest) else { return }
+
+                UserDefaults.standard.set(self.currentVersion, forKey: Self.lastSeenWhatsNewKey)
+                guard !info.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+                self.whatsNew = MacWhatsNewInfo(
+                    version: info.version,
+                    name: info.name,
+                    notes: info.notes,
+                    releaseURL: info.releaseURL
+                )
+            } catch {
+                // Offline or rate-limited: leave the marker unset and try again
+                // on the next launch.
+            }
+        }
+    }
+
+    /// Manual menu action: show the latest published release notes.
+    func showWhatsNew() {
+        guard whatsNew == nil, !whatsNewFetchInFlight else { return }
+        whatsNewFetchInFlight = true
+
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.whatsNewFetchInFlight = false }
+            do {
+                let info = try await self.fetchLatestUpdate()
+                guard !info.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    self.showMessage("What's New", "The latest release doesn't have release notes.")
+                    return
+                }
+                self.whatsNew = MacWhatsNewInfo(
+                    version: info.version,
+                    name: info.name,
+                    notes: info.notes,
+                    releaseURL: info.releaseURL
+                )
+            } catch {
+                self.showMessage("Couldn't Load What's New", error.localizedDescription)
+            }
+        }
+    }
+
+    func dismissWhatsNew() {
+        whatsNew = nil
+    }
+
     func install(_ info: MacUpdateInfo) {
         guard activity == nil else { return }
         prompt = nil
@@ -169,6 +244,9 @@ final class MacUpdateController: ObservableObject {
         return MacUpdateInfo(
             tag: release.tagName,
             version: parsed.displayString,
+            name: release.name ?? "Meteora Music \(parsed.displayString)",
+            notes: release.body ?? "",
+            releaseURL: release.htmlURL.flatMap(URL.init(string:)),
             assetName: asset.name,
             assetURL: assetURL,
             expectedSHA256: checksum
@@ -230,10 +308,16 @@ final class MacUpdateController: ObservableObject {
 
 private struct GitHubRelease: Decodable {
     let tagName: String
+    let name: String?
+    let body: String?
+    let htmlURL: String?
     let assets: [GitHubAsset]
 
     enum CodingKeys: String, CodingKey {
         case tagName = "tag_name"
+        case name
+        case body
+        case htmlURL = "html_url"
         case assets
     }
 }

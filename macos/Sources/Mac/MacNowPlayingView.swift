@@ -292,6 +292,29 @@ struct MacNowPlayingView: View {
         ZStack {
             HStack(spacing: 16) {
                 Button {
+                    guard Date().timeIntervalSince(lastSnowLongPressAt) > 0.4 else { return }
+                    withAnimation(.easeInOut(duration: 0.35)) {
+                        snow.toggle()
+                    }
+                } label: {
+                    Image(systemName: "snowflake")
+                }
+                .buttonStyle(MacIconButtonStyle(size: 36, active: snow.isEnabled))
+                .help(snow.isEnabled
+                    ? "Turn off snow · Hold for a Christmas surprise"
+                    : "Let it snow · Hold for a Christmas surprise")
+                .accessibilityLabel(snow.isEnabled ? "Turn off snow" : "Let it snow")
+                .accessibilityValue(snow.isEnabled ? "On" : "Off")
+                .accessibilityHint("Press and hold to open the Christmas surprise")
+                .simultaneousGesture(
+                    LongPressGesture(minimumDuration: 0.55)
+                        .onEnded { _ in
+                            lastSnowLongPressAt = Date()
+                            showSantaGame = true
+                        }
+                )
+
+                Button {
                     player.previous()
                 } label: {
                     Image(systemName: "backward.fill")
@@ -342,29 +365,6 @@ struct MacNowPlayingView: View {
 
             HStack {
                 Spacer(minLength: 0)
-
-                Button {
-                    guard Date().timeIntervalSince(lastSnowLongPressAt) > 0.4 else { return }
-                    withAnimation(.easeInOut(duration: 0.35)) {
-                        snow.toggle()
-                    }
-                } label: {
-                    Image(systemName: "snowflake")
-                }
-                .buttonStyle(MacIconButtonStyle(size: 36, active: snow.isEnabled))
-                .help(snow.isEnabled
-                    ? "Turn off snow · Hold for a Christmas surprise"
-                    : "Let it snow · Hold for a Christmas surprise")
-                .accessibilityLabel(snow.isEnabled ? "Turn off snow" : "Let it snow")
-                .accessibilityValue(snow.isEnabled ? "On" : "Off")
-                .accessibilityHint("Press and hold to open the Christmas surprise")
-                .simultaneousGesture(
-                    LongPressGesture(minimumDuration: 0.55)
-                        .onEnded { _ in
-                            lastSnowLongPressAt = Date()
-                            showSantaGame = true
-                        }
-                )
 
                 if let client {
                     let state = downloads.state(for: track.id)

@@ -60,30 +60,32 @@ struct MacAmbientArtwork: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var image: PlatformImage?
-    @State private var drift = false
+    @State private var driftStart = Date()
 
     var body: some View {
-        GeometryReader { proxy in
-            ZStack {
-                Color(red: 0.16, green: 0.10, blue: 0.28)
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
+            let phase = reduceMotion
+                ? CGFloat.zero
+                : CGFloat(sin(timeline.date.timeIntervalSince(driftStart) * 2 * .pi / 26))
+            GeometryReader { proxy in
+                ZStack {
+                    Color(red: 0.16, green: 0.10, blue: 0.28)
 
-                if let image {
-                    Image(nsImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: proxy.size.width, height: proxy.size.height)
-                        .clipped()
-                        .scaleEffect(1.55)
-                        .blur(radius: 32, opaque: false)
-                        .opacity(0.84)
-                        .offset(
-                            x: reduceMotion ? 0 : (drift ? 28 : -28),
-                            y: reduceMotion ? 0 : (drift ? -18 : 18)
-                        )
+                    if let image {
+                        Image(nsImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: proxy.size.width, height: proxy.size.height)
+                            .clipped()
+                            .scaleEffect(1.55)
+                            .blur(radius: 32, opaque: false)
+                            .opacity(0.84)
+                            .offset(x: phase * 32, y: -phase * 22)
+                    }
                 }
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .clipped()
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
-            .clipped()
         }
         .task(id: url) {
             image = nil
@@ -95,12 +97,6 @@ struct MacAmbientArtwork: View {
             let loaded = await ArtworkLoader.shared.image(for: url, maxPixelSize: maxPixelSize)
             guard !Task.isCancelled else { return }
             image = loaded
-        }
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 30).repeatForever(autoreverses: true)) {
-                drift = true
-            }
         }
                 .accessibilityHidden(true)
     }

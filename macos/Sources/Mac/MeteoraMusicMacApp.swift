@@ -46,9 +46,11 @@ struct MeteoraMusicMacApp: App {
                     .zIndex(30)
                 }
                 if let whatsNew = updater.whatsNew {
-                    MacWhatsNewView(info: whatsNew) {
-                        updater.dismissWhatsNew()
-                    }
+                    MacWhatsNewView(
+                        info: whatsNew,
+                        onDismiss: { updater.dismissWhatsNew() },
+                        onDisable: { updater.disableAutomaticWhatsNew() }
+                    )
                     .transition(.opacity)
                     .zIndex(35)
                 }

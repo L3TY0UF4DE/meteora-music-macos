@@ -135,6 +135,7 @@ final class MacUpdateController: ObservableObject {
     /// version's GitHub release notes once, and presents them after an update.
     func presentWhatsNewIfNeededAfterLaunch() {
         guard whatsNew == nil, !whatsNewFetchInFlight else { return }
+        guard SettingsKeys.shouldShowAutomaticWhatsNew else { return }
         guard UserDefaults.standard.string(forKey: Self.lastSeenWhatsNewKey) != currentVersion else { return }
         whatsNewFetchInFlight = true
 
@@ -189,6 +190,14 @@ final class MacUpdateController: ObservableObject {
     }
 
     func dismissWhatsNew() {
+        whatsNew = nil
+    }
+
+    /// "Don't show again": stop the automatic card for this and future
+    /// versions. The app menu can still open release notes manually.
+    func disableAutomaticWhatsNew() {
+        UserDefaults.standard.set(false, forKey: SettingsKeys.automaticWhatsNew)
+        UserDefaults.standard.set(currentVersion, forKey: Self.lastSeenWhatsNewKey)
         whatsNew = nil
     }
 

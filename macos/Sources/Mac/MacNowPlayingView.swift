@@ -11,6 +11,7 @@ struct MacNowPlayingView: View {
     @EnvironmentObject private var navigation: MacNavigation
     @EnvironmentObject private var downloads: DownloadStore
     @EnvironmentObject private var snow: SnowState
+    @AppStorage(SettingsKeys.circlePlayButton) private var circlePlayButton = false
 
     private var client: JellyfinClient? { sessionStore.client() }
     private var upcomingCount: Int { max(0, player.queue.count - player.index - 1) }
@@ -329,7 +330,7 @@ struct MacNowPlayingView: View {
                     player.togglePlayPause()
                 } label: {
                     ZStack {
-                        RoundedRectangle(cornerRadius: player.isPlaying ? 27 : 13, style: .continuous)
+                        RoundedRectangle(cornerRadius: player.isPlaying || circlePlayButton ? 27 : 13, style: .continuous)
                             .fill(.white)
                             .frame(width: 54, height: 54)
                             .shadow(color: .black.opacity(0.36), radius: 14, y: 7)

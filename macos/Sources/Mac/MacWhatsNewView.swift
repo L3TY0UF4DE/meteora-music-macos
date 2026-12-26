@@ -5,6 +5,7 @@ import SwiftUI
 struct MacWhatsNewView: View {
     let info: MacWhatsNewInfo
     let onDismiss: () -> Void
+    let onDisable: () -> Void
 
     var body: some View {
         ZStack {
@@ -88,6 +89,15 @@ struct MacWhatsNewView: View {
                     }
 
                     Spacer()
+
+                    Button("Don't show again") {
+                        onDisable()
+                    }
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.48))
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 4)
+                    .help("Stop showing automatic release notes after updates. You can turn this back on in Settings.")
 
                     Button("Continue") {
                         onDismiss()

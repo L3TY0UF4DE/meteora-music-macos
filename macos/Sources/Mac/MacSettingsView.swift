@@ -11,6 +11,8 @@ struct MacSettingsView: View {
 
     @AppStorage(SettingsKeys.autoOpenNowPlaying) private var autoOpenNowPlaying = false
     @AppStorage(SettingsKeys.showAudioDetails) private var showAudioDetails = true
+    @AppStorage(SettingsKeys.automaticWhatsNew) private var automaticWhatsNew = true
+    @AppStorage(SettingsKeys.circlePlayButton) private var circlePlayButton = false
     @AppStorage(DiscordPresenceSettings.enabledKey) private var discordEnabled = true
     @AppStorage(DiscordPresenceSettings.headerStyleKey) private var discordHeaderStyle = DiscordPresenceSettings.HeaderStyle.artist.rawValue
     @AppStorage(DiscordPresenceSettings.showAlbumKey) private var discordShowAlbum = true
@@ -143,6 +145,16 @@ struct MacSettingsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Audio details in lists")
                     Text("Show bitrate and sample rate under album tracks.")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+            }
+            .toggleStyle(.switch)
+
+            Toggle(isOn: $circlePlayButton) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Circle play/pause button")
+                    Text("Keep the button circular when paused too.")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -295,6 +307,16 @@ struct MacSettingsView: View {
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Theme.textSecondary)
             }
+
+            Toggle(isOn: $automaticWhatsNew) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Show release notes after updates")
+                    Text("Automatically show the release-notes card once per new version.")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+            }
+            .toggleStyle(.switch)
         }
     }
 

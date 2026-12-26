@@ -47,6 +47,7 @@
 		AAF4F8F82D46D85124776826 /* DownloadStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD965D7B11E64BC7889E2BEA /* DownloadStore.swift */; };
 		AB0BE78D0D8609C94C8FFFCB /* MacAlbumsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A78B5ED76B3448652A7F4F2F /* MacAlbumsView.swift */; };
 		AC23C12D2E7B0F438BCFBC8D /* JellyfinModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C970B06325D45B4EED157F /* JellyfinModels.swift */; };
+		AC6E55A32F5560535C89529C /* PlaybackResume.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5917B2A15BDC4B3F42B5B66 /* PlaybackResume.swift */; };
 		ACE66D411B0D1AABB59E14B5 /* DiscordPresenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A914B4BCBDEFD01A57B3FE /* DiscordPresenceController.swift */; };
 		ACFA4A6716EB8EF8FE662A4D /* MacAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A3D96320EB323E270E541B5A /* MacAssets.xcassets */; };
 		AD87CAC02D0E31C57E0B8C96 /* MacWhatsNewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF79EE96A5D9442D8DC88A16 /* MacWhatsNewView.swift */; };
@@ -70,6 +71,7 @@
 		A3C970B06325D45B4EED157F /* JellyfinModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinModels.swift; sourceTree = "<group>"; };
 		A3D96320EB323E270E541B5A /* MacAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = MacAssets.xcassets; sourceTree = "<group>"; };
 		A58C4B68C75179764A313BE5 /* MacToastCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacToastCenter.swift; sourceTree = "<group>"; };
+		A5917B2A15BDC4B3F42B5B66 /* PlaybackResume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackResume.swift; sourceTree = "<group>"; };
 		A5A914B4BCBDEFD01A57B3FE /* DiscordPresenceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscordPresenceController.swift; sourceTree = "<group>"; };
 		A5DA320E4AD0A65541AB145A /* JellyfinClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinClient.swift; sourceTree = "<group>"; };
 		A5FED3D5D3656D66F9FFCF6B /* MacNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacNavigation.swift; sourceTree = "<group>"; };
@@ -232,7 +234,8 @@
 			children = (
 				AAE6742D1C05BD92462B4BBD,
 				A088062CD8B69C2BA47EAF80,
-				AE583C1E93EDCC1FEF566140
+				AE583C1E93EDCC1FEF566140,
+				A5917B2A15BDC4B3F42B5B66
 			);
 			path = Player;
 			sourceTree = "<group>";
@@ -286,6 +289,7 @@
 				A15174112C3D38D215E0EA4F /* in Sources */,
 				A82CA097C99AE44B6C40B54B /* in Sources */,
 				AA0B29CDCC5D218702B9966C /* in Sources */,
+				AC6E55A32F5560535C89529C /* in Sources */,
 				A2C37523B912735BB0D74C21 /* in Sources */,
 				A59A44ED7ADF55871301D787 /* in Sources */,
 				A22FE973E123A5FB0CB4942D /* in Sources */,

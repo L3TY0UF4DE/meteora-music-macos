@@ -9,6 +9,8 @@ struct MacHomeView: View {
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var sessionStore: SessionStore
     @EnvironmentObject private var navigation: MacNavigation
+    @EnvironmentObject private var player: AudioPlayer
+    @State private var resumeSnapshot: PlaybackResumeSnapshot?
 
     private var greeting: String {
         let hour = Calendar.current.component(.hour, from: Date())
@@ -33,6 +35,10 @@ struct MacHomeView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, 26)
 
+                    if let resume = resumeSnapshot, player.currentItem == nil {
+                        restoreQueueCard(resume)
+                    }
+
                     recentSection(width: contentWidth)
                 }
                 .padding(.horizontal, 36)
@@ -43,7 +49,58 @@ struct MacHomeView: View {
         }
         .onAppear {
             Task { await library.loadRecentAlbums() }
+            resumeSnapshot = PlaybackResumeStore.load()
         }
+    }
+
+    private func restoreQueueCard(_ snapshot: PlaybackResumeSnapshot) -> some View {
+        Button {
+            player.restoreResume(snapshot)
+            resumeSnapshot = nil
+            navigation.openNowPlaying()
+        } label: {
+            HStack(spacing: 13) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                        .fill(Theme.accentGradient)
+                    Image(systemName: "clock.arrow.circlepath")
+                        .font(.system(size: 19, weight: .semibold))
+                        .foregroundStyle(.white)
+                }
+                .frame(width: 46, height: 46)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("RESTORE QUEUE")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .tracking(1.3)
+                        .foregroundStyle(Theme.accentBright)
+                    Text(snapshot.currentItem?.name ?? "Previous queue")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Text("Resume at \(Fmt.time(snapshot.position)) · \(snapshot.upcomingCount) \(snapshot.upcomingCount == 1 ? "track" : "tracks")")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+
+                Spacer(minLength: 8)
+
+                Image(systemName: "play.fill")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 34, height: 34)
+                    .background(Theme.accent.opacity(0.25), in: Circle())
+            }
+            .padding(14)
+            .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(.white.opacity(0.12), lineWidth: 0.8)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Restore queue, \(snapshot.currentItem?.name ?? "previous track"), at \(Fmt.time(snapshot.position))")
     }
 
     // MARK: - Hero

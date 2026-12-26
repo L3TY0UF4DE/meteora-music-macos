@@ -42,6 +42,9 @@ final class AudioPlayer: ObservableObject {
     private var imageURL: ((String, Int) -> URL?)?
     private let reporter = PlaybackReporter()
     private static let volumePreferenceKey = "meteora.volume"
+    private var resumeCancellables: Set<AnyCancellable> = []
+    private var pendingResumeSeek: Double?
+    private var resumePersistenceSuspended = false
 
     var currentItem: MediaItem? {
         queue.indices.contains(index) ? queue[index] : nil
@@ -68,6 +71,7 @@ final class AudioPlayer: ObservableObject {
         observeEndOfTrack()
         observePlaybackFailures()
         registerRemoteCommands()
+        observeResumeState()
     }
 
     deinit {
@@ -108,6 +112,7 @@ final class AudioPlayer: ObservableObject {
 
     func play(_ items: [MediaItem], startingAt startIndex: Int) {
         guard !items.isEmpty else { return }
+        resumePersistenceSuspended = false
         queue = items
         index = min(max(0, startIndex), items.count - 1)
         loadCurrentTrack(autoplay: true)
@@ -182,6 +187,11 @@ final class AudioPlayer: ObservableObject {
             updateNowPlayingPlaybackState()
             reporter.progress(position: currentTime, isPaused: true, force: true)
         } else {
+            resumePersistenceSuspended = false
+            if currentItem != nil {
+                PlaybackResumeStore.recordQueue(queue, index: index)
+                PlaybackResumeStore.recordPosition(currentTime, index: index)
+            }
             activateAudioSession()
             reporter.resumeOrStart(item: item, position: currentTime)
             player.play()
@@ -207,6 +217,9 @@ final class AudioPlayer: ObservableObject {
     }
 
     func stop() {
+        resumePersistenceSuspended = true
+        pendingResumeSeek = nil
+        PlaybackResumeStore.clear()
         reporter.stop(position: currentTime)
         player.pause()
         player.replaceCurrentItem(with: nil)
@@ -235,6 +248,22 @@ final class AudioPlayer: ObservableObject {
         loadCurrentTrack(autoplay: true)
     }
 
+    /// Puts the complete previous queue back, paused exactly where it was when
+    /// the previous app process ended. The caller opens Now Playing.
+    func restoreResume(_ snapshot: PlaybackResumeSnapshot) {
+        guard !snapshot.queue.isEmpty, snapshot.queue.indices.contains(snapshot.index) else {
+            PlaybackResumeStore.clear()
+            return
+        }
+        resumePersistenceSuspended = false
+        queue = snapshot.queue
+        index = snapshot.index
+        loadCurrentTrack(autoplay: false)
+        pendingResumeSeek = snapshot.position
+        clock.currentTime = snapshot.position
+        updateNowPlayingPlaybackState()
+    }
+
     // MARK: - Private
 
     private func jump(by delta: Int) {
@@ -246,6 +275,8 @@ final class AudioPlayer: ObservableObject {
 
     private func loadCurrentTrack(autoplay: Bool) {
         guard let item = currentItem else { return }
+        pendingResumeSeek = nil
+        resumePersistenceSuspended = false
         let previousPosition = currentTime
         guard let url = streamURL?(item) else {
             reporter.stop(position: previousPosition, failed: true)
@@ -260,10 +291,15 @@ final class AudioPlayer: ObservableObject {
         itemStatusObservation?.invalidate()
         let playerItem = AVPlayerItem(url: url)
         itemStatusObservation = playerItem.observe(\.status, options: [.new]) { [weak self] item, _ in
-            guard item.status == .failed else { return }
-            Task { @MainActor in
-                guard let self, self.player.currentItem === item else { return }
-                self.failPlayback(item.error)
+            if item.status == .failed {
+                Task { @MainActor in
+                    guard let self, self.player.currentItem === item else { return }
+                    self.failPlayback(item.error)
+                }
+            } else if item.status == .readyToPlay {
+                Task { @MainActor in
+                    self?.applyPendingResumeSeek(for: item)
+                }
             }
         }
         player.replaceCurrentItem(with: playerItem)
@@ -288,10 +324,46 @@ final class AudioPlayer: ObservableObject {
         if hasNext {
             jump(by: 1)
         } else {
+            resumePersistenceSuspended = true
+            PlaybackResumeStore.clear()
             reporter.stop(position: duration)
             player.pause()
             seek(to: 0)
         }
+    }
+
+    private func applyPendingResumeSeek(for item: AVPlayerItem) {
+        guard let target = pendingResumeSeek, player.currentItem === item else { return }
+        pendingResumeSeek = nil
+        let seconds = item.duration.seconds
+        let position = seconds.isFinite && seconds > 0
+            ? min(max(target, 0), seconds)
+            : max(target, 0)
+        player.seek(
+            to: CMTime(seconds: position, preferredTimescale: 600),
+            toleranceBefore: .zero,
+            toleranceAfter: .zero
+        )
+        clock.currentTime = position
+        updateNowPlayingPlaybackState()
+    }
+
+    private func observeResumeState() {
+        $queue.combineLatest($index)
+            .sink { [weak self] queue, index in
+                guard let self, !self.resumePersistenceSuspended,
+                      !queue.isEmpty, queue.indices.contains(index) else { return }
+                PlaybackResumeStore.recordQueue(queue, index: index)
+            }
+            .store(in: &resumeCancellables)
+
+        clock.$currentTime
+            .sink { [weak self] seconds in
+                guard let self, !self.resumePersistenceSuspended,
+                      !self.queue.isEmpty, self.queue.indices.contains(self.index) else { return }
+                PlaybackResumeStore.recordPosition(seconds, index: self.index)
+            }
+            .store(in: &resumeCancellables)
     }
 
     private func configureAudioSession() {

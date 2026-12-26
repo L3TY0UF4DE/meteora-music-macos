@@ -76,10 +76,10 @@ struct MacNowPlayingView: View {
 
             LinearGradient(
                 stops: [
-                    .init(color: .black.opacity(0.30), location: 0.0),
-                    .init(color: .black.opacity(0.50), location: 0.40),
-                    .init(color: .black.opacity(0.86), location: 0.78),
-                    .init(color: .black.opacity(0.95), location: 1.0)
+                    .init(color: .black.opacity(0.0), location: 0.0),
+                    .init(color: .black.opacity(0.16), location: 0.40),
+                    .init(color: .black.opacity(0.42), location: 0.78),
+                    .init(color: .black.opacity(0.60), location: 1.0)
                 ],
                 startPoint: .top,
                 endPoint: .bottom
@@ -306,10 +306,11 @@ struct MacNowPlayingView: View {
                     player.togglePlayPause()
                 } label: {
                     ZStack {
-                        Circle()
+                        RoundedRectangle(cornerRadius: player.isPlaying ? 27 : 13, style: .continuous)
                             .fill(.white)
                             .frame(width: 54, height: 54)
                             .shadow(color: .black.opacity(0.36), radius: 14, y: 7)
+                            .animation(.spring(response: 0.38, dampingFraction: 0.78), value: player.isPlaying)
                         if player.isBuffering {
                             ProgressView()
                                 .controlSize(.small)
@@ -321,7 +322,7 @@ struct MacNowPlayingView: View {
                                 .offset(x: player.isPlaying ? 0 : 2)
                         }
                     }
-                    .contentShape(Circle())
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .help(player.isPlaying ? "Pause (Space)" : "Play (Space)")
@@ -395,9 +396,10 @@ struct MacNowPlayingView: View {
             Image(systemName: "speaker.wave.3.fill")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.58))
+            MacAudioOutputMenu()
         }
         .padding(.horizontal, 12)
-        .frame(width: 340, height: 32)
+        .frame(width: 430, height: 32)
         .background(.white.opacity(0.055), in: Capsule())
     }
 

@@ -15,6 +15,7 @@ final class AudioPlayer: ObservableObject {
     @Published private(set) var isPlaying = false
     @Published private(set) var isBuffering = false
     @Published var errorMessage: String?
+    @Published private(set) var audioOutputDeviceUID: String?
     @Published var volume: Double = 1.0 {
         didSet {
             let clamped = min(max(volume, 0), 1)
@@ -42,6 +43,7 @@ final class AudioPlayer: ObservableObject {
     private var imageURL: ((String, Int) -> URL?)?
     private let reporter = PlaybackReporter()
     private static let volumePreferenceKey = "meteora.volume"
+    private static let audioOutputDeviceKey = "meteora.audioOutputDeviceUID"
     private var resumeCancellables: Set<AnyCancellable> = []
     private var pendingResumeSeek: Double?
     private var resumePersistenceSuspended = false
@@ -65,6 +67,10 @@ final class AudioPlayer: ObservableObject {
         let initialVolume = min(max(savedVolume, 0), 1)
         player.volume = Float(initialVolume)
         volume = initialVolume
+        if let savedDevice = UserDefaults.standard.string(forKey: Self.audioOutputDeviceKey) {
+            audioOutputDeviceUID = savedDevice
+            player.audioOutputDeviceUniqueID = savedDevice
+        }
         configureAudioSession()
         addPeriodicTimeObserver()
         observeTimeControlStatus()
@@ -233,6 +239,20 @@ final class AudioPlayer: ObservableObject {
         errorMessage = nil
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         MPNowPlayingInfoCenter.default().playbackState = .stopped
+    }
+
+    /// macOS lets each AVPlayer pick its own CoreAudio output device. `nil`
+    /// follows the system output.
+    func setAudioOutputDevice(_ uid: String?) {
+        let value = uid?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let selected = (value?.isEmpty ?? true) ? nil : value
+        audioOutputDeviceUID = selected
+        player.audioOutputDeviceUniqueID = selected
+        if let selected {
+            UserDefaults.standard.set(selected, forKey: Self.audioOutputDeviceKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: Self.audioOutputDeviceKey)
+        }
     }
 
     /// Retry the current track after a stream or network failure.

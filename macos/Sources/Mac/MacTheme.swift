@@ -58,7 +58,9 @@ struct MacAmbientArtwork: View {
     let url: URL?
     var maxPixelSize = 160
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var image: PlatformImage?
+    @State private var drift = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -71,9 +73,13 @@ struct MacAmbientArtwork: View {
                         .scaledToFill()
                         .frame(width: proxy.size.width, height: proxy.size.height)
                         .clipped()
-                        .scaleEffect(1.35)
-                        .blur(radius: 46, opaque: false)
-                        .opacity(0.82)
+                        .scaleEffect(1.55)
+                        .blur(radius: 32, opaque: false)
+                        .opacity(0.84)
+                        .offset(
+                            x: reduceMotion ? 0 : (drift ? 28 : -28),
+                            y: reduceMotion ? 0 : (drift ? -18 : 18)
+                        )
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
@@ -89,6 +95,12 @@ struct MacAmbientArtwork: View {
             let loaded = await ArtworkLoader.shared.image(for: url, maxPixelSize: maxPixelSize)
             guard !Task.isCancelled else { return }
             image = loaded
+        }
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 30).repeatForever(autoreverses: true)) {
+                drift = true
+            }
         }
                 .accessibilityHidden(true)
     }
